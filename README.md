@@ -1,4 +1,4 @@
-# 拾页 PickPage
+# PickPage · 拾页
 
 一个装在手机上的抓取 / 下载小工具：网页点选生成规则、批量导出、多线程下载、媒体嗅探、B 站与抖音视频下载。
 
@@ -29,7 +29,7 @@ Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/�
 
 ## 下载
 
-**[pickpage-2.4.apk](release/pickpage-2.4.apk)**（61 KB，已签名）
+**[pickpage-2.6.apk](release/pickpage-2.6.apk)**（61 KB，已签名）
 
 ## 安装
 
