@@ -427,6 +427,11 @@ details.adv > .card{margin-top:12px}
   <section class="page" id="page-set">
     <div class="card">
       <div class="card__title">外观</div>
+      <div class="seg" id="setLang">
+        <button data-l="auto">跟随系统</button>
+        <button data-l="zh">中文</button>
+        <button data-l="en">English</button>
+      </div>
       <div class="seg" id="setMode">
         <button data-m="system">跟随系统</button>
         <button data-m="light">浅色</button>
@@ -510,6 +515,7 @@ details.adv > .card{margin-top:12px}
 
   /* ---------------- 通用 ---------------- */
   function setStatus(el, text, kind, spin){
+    text = tText(text);
     el.className = 'status' + (kind ? ' ' + kind : '');
     el.innerHTML = (spin ? '<span class="dot spin"></span>' : '') + '<span></span>';
     el.lastChild.textContent = text;
@@ -525,7 +531,8 @@ details.adv > .card{margin-top:12px}
     b.onclick = function(){
       Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.toggle('on', x === b); });
       Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.toggle('on', p.id === 'page-' + b.dataset.tab); });
-      $('sub').textContent = { crawl:'抓取 · 下载 · 设置', down:'分片下载 · 断点续传', tasks:'保存的抓取任务', set:'画质与偏好' }[b.dataset.tab] || '';
+      var SUBS = { crawl: '抓取 · 下载 · 设置', down: '分片下载 · 断点续传', tasks: '保存的抓取任务', set: '画质与偏好' };
+      $('sub').textContent = tText(SUBS[b.dataset.tab] || '');
       if (b.dataset.tab === 'down') pollDownloads(true);
       if (b.dataset.tab === 'tasks') renderTasks();
     };
@@ -928,6 +935,7 @@ details.adv > .card{margin-top:12px}
     var list;
     try { list = JSON.parse(Bridge.dlList()); } catch (e) { return; }
     renderDownloads(list);
+    applyLang($('dlList'));
     var active = list.some(function(t){ return t.status === 'downloading'; });
     if (active && !dlTimer) {
       dlTimer = setInterval(function(){ pollDownloads(false); }, 800);
@@ -970,7 +978,7 @@ details.adv > .card{margin-top:12px}
     });
   }
   /* ---------------- 主题 ---------------- */
-  var DEF_SET = { mode: 'system', hue: 218, sat: 74, biliQn: 80, ytQ: '1080p60', sub: 'zh-en', repo: '' };
+  var DEF_SET = { lang: 'auto', mode: 'system', hue: 218, sat: 74, biliQn: 80, ytQ: '1080p60', sub: 'zh-en', repo: '' };
   var SET = (function(){
     var d = JSON.parse(JSON.stringify(DEF_SET));
     try {
@@ -1051,6 +1059,118 @@ details.adv > .card{margin-top:12px}
     for (var k in v) r.setProperty(k, v[k]);
   }
 
+
+  /* ---------------- 多语言 ---------------- */
+  var EN = {
+    "抓取":"Crawl","下载":"Download","任务":"Tasks","设置":"Settings",
+    "打开要抓的页面":"Open the page","网页地址":"Page URL","在页面上点选":"Pick on page","自动识别":"Auto-detect",
+    "打开网页后点一下列表里的任意一条，规则就生成好了。":"Open the page, then tap any row in the list — the rule is generated for you.",
+    "已识别的规则":"Detected rule","查看字段":"Show fields","高级设置 · 手动写选择器":"Advanced · manual selectors",
+    "列表项":"List item","列表项选择器":"Item selector","下一页选择器":"Next page selector","最多页":"Max pages",
+    "抓哪些字段":"Fields","添加一列":"Add field","二级抓取":"Detail pages","详情链接取自哪一列":"Link column",
+    "不做二级抓取":"None","添加详情字段":"Add detail field","最多条":"Max items",
+    "开始抓取":"Start","停止":"Stop","保存任务":"Save task","开始下载":"Download",
+    "已保存的抓取任务":"Saved tasks","还没保存任务。在抓取页配好后点「保存任务」。":"No saved tasks yet. Configure a crawl, then tap Save task.",
+    "还没有下载任务。":"No downloads yet.",
+    "外观":"Appearance","跟随系统":"System","浅色":"Light","深色":"Dark","中文":"中文","English":"English",
+    "主题色":"Accent color","自定义色相":"Custom hue",
+    "B 站画质":"Bilibili quality","拿不到所选档位时会自动降到账号可用的最高档。":"Falls back to the highest quality your account allows.",
+    "YouTube 画质":"YouTube quality","只影响生成的 yt-dlp 命令。":"Affects the generated yt-dlp command only.",
+    "YouTube 字幕":"YouTube subtitles",
+    "下载位置":"Download location","所有文件保存到":"All files are saved to","打开文件夹":"Open folder",
+    "（抓取导出、B 站、抖音、直链下载都在这里）。":" (exports, Bilibili, Douyin and direct downloads).",
+    "YouTube（借终端下载）":"YouTube (via terminal)","视频链接或 ID":"Video URL or ID","字幕":"Subtitles",
+    "生成下载命令":"Generate command","画质在设置里选。命令复制到终端执行，或直接点「打开终端」。":"Quality is set in Settings. Copy the command to a terminal, or tap Open terminal.",
+    "抖音（无水印）":"Douyin (no watermark)","分享链接或口令":"Share link or text","解析":"Resolve",
+    "B 站视频":"Bilibili video","视频链接或 BV 号":"Video URL or BV id","清晰度按设置里选的来，能拿到多高取决于账号权限。":"Quality follows Settings; the ceiling depends on your account.",
+    "新下载":"New download","文件直链":"Direct link","保存为（可留空）":"Save as (optional)","连接数":"Connections",
+    "支持分片并发与断点续传，文件存到 下载/PickPage。":"Parallel chunks with resume. Files go to Download/PickPage.",
+    "嗅探网页媒体":"Sniff page media","打开网页嗅探":"Open and sniff",
+    "先播一下视频，再点顶部「完成」。m3u8 会自动合并。":"Play the video, then tap Done at the top. m3u8 is merged automatically.",
+    "关于":"About","版本 …":"Version …","GitHub 仓库":"Repository","反馈问题":"Report issue",
+    "MIT 许可 · 仅供备份自己有权访问的内容":"MIT license · for backing up content you have access to",
+    "手机上的抓取与下载工具：网页点选抓数据、多线程下载、媒体嗅探、B 站 / 抖音下载。":"Scrape, sniff and download on your phone.",
+    "拾页":"PickPage","拾页 PickPage":"PickPage","拾":"P",
+    "豆瓣图书":"Douban books","Hacker News":"Hacker News","新闻标题":"News headlines",
+    "下载链接":"Links","还没保存任务":"No tasks",
+    "0 行":"0 rows",
+    "抓取 · 下载 · 设置":"Crawl · Download · Settings",
+    "中文优先":"Chinese first","只要中文":"Chinese only","只要英文":"English only","英文优先":"English first",
+    "不要字幕":"No subtitles","中文优先·英文兜底":"Chinese, then English","分片下载 · 断点续传":"Parallel download · Resume",
+    "保存的抓取任务":"Saved tasks","画质与偏好":"Quality & preferences",
+    "下载中":"Downloading","已暂停":"Paused","已完成":"Done","失败":"Failed","已取消":"Cancelled",
+    "暂停":"Pause","继续":"Resume","取消":"Cancel","已加入":"Queued","下载并合并":"Download & merge",
+    "文件":"File","HLS 流（自动合并）":"HLS (merged)","嗅探到的资源":"Sniffed media",
+    "载入":"Load","删除":"Delete","复制命令":"Copy command","打开终端":"Open terminal",
+    "命令已生成":"Command ready","命令已复制，去终端粘贴":"Copied — paste it in a terminal",
+    "无水印":"No watermark","已复制命令":"Copied","长按上面的文字手动复制":"Long-press the text to copy manually"
+  };
+  var FRAG = [
+    ["正在识别页面结构…","Detecting structure…"],
+    ["读取失败：","Failed to load: "],
+    ["解析失败：","Resolve failed: "],
+    ["解析中…","Resolving…"],
+    ["解析成功","Resolved"],
+    ["已导出 ","Exported "],
+    ["导出失败：","Export failed: "],
+    ["已加入下载：","Queued: "],
+    ["加入失败：","Queue failed: "],
+    ["已点选：","Picked: "],
+    ["完成：","Done: "],
+    ["没抓到内容，检查选择器","Nothing captured — check the selectors"],
+    ["网址要以 http:// 或 https:// 开头","URL must start with http:// or https://"],
+    ["至少填一个字段选择器","Add at least one field"],
+    ["要填列表项选择器，例如 li.item","Item selector is required, e.g. li.item"],
+    ["先填网址","Enter a URL first"],
+    ["还没填仓库地址","Repository not set"],
+    ["已取消点选","Picked cancelled"],
+    ["已停止","Stopped"],
+    ["已复制","Copied"],
+    ["复制失败","Copy failed"],
+    ["已在终端里开始下载","Started in terminal"],
+    ["已打开终端","Terminal opened"]
+  ];
+  function langIsEn(){
+    if (SET.lang === 'en') return true;
+    if (SET.lang === 'zh') return false;
+    var l = (navigator.language || 'zh').toLowerCase();
+    return l.indexOf('zh') !== 0;
+  }
+  function tText(s){
+    if (!langIsEn() || !s) return s;
+    var t = String(s).trim();
+    if (EN[t]) return EN[t];
+    var out = String(s);
+    for (var i = 0; i < FRAG.length; i++) {
+      if (out.indexOf(FRAG[i][0]) >= 0) out = out.split(FRAG[i][0]).join(FRAG[i][1]);
+    }
+    return out;
+  }
+  var ORIG_TEXT = new WeakMap();
+  function applyLang(root){
+    root = root || document.body;
+    if (!root) return;
+    document.documentElement.lang = langIsEn() ? 'en' : 'zh-CN';
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+      var pn = n.parentNode && n.parentNode.nodeName;
+      if (pn === 'SCRIPT' || pn === 'STYLE') continue;
+      if (!ORIG_TEXT.has(n)) ORIG_TEXT.set(n, n.nodeValue);
+      var orig = ORIG_TEXT.get(n);
+      var key = (orig || '').trim();
+      if (!key) continue;
+      n.nodeValue = langIsEn() && EN[key] ? orig.replace(key, EN[key]) : orig;
+    }
+    var fields = root.querySelectorAll ? root.querySelectorAll('input[placeholder], textarea[placeholder]') : [];
+    Array.prototype.forEach.call(fields, function(el){
+      if (!el.dataset.ph) el.dataset.ph = el.getAttribute('placeholder');
+      var key = (el.dataset.ph || '').trim();
+      var en = langIsEn() && EN[key] ? EN[key] : el.dataset.ph;
+      el.setAttribute('placeholder', en);
+    });
+  }
+
   var REPO_URL = 'https://github.com/LUXXYA/PickPage';
 
   function openLink(url){
@@ -1108,6 +1228,15 @@ details.adv > .card{margin-top:12px}
 
   function renderSettings(){
     renderYtSubChips();
+    // 语言
+    Array.prototype.forEach.call(document.querySelectorAll('#setLang button'), function(b){
+      b.classList.toggle('on', b.dataset.l === SET.lang);
+      b.onclick = function(){
+        SET.lang = b.dataset.l; saveSet();
+        renderSettings(); renderTasks(); renderYtSubChips();
+        applyLang(); pollDownloads(true);
+      };
+    });
     // 明暗
     Array.prototype.forEach.call(document.querySelectorAll('#setMode button'), function(b){
       b.classList.toggle('on', b.dataset.m === SET.mode);
@@ -1355,6 +1484,7 @@ details.adv > .card{margin-top:12px}
     };
     d.querySelector('.ops').appendChild(b);
     box.appendChild(d);
+    applyLang(box);
   }
 
   /* ---------------- 网页嗅探 ---------------- */
@@ -1399,6 +1529,7 @@ details.adv > .card{margin-top:12px}
       d.querySelector('.ops').appendChild(b);
       box.appendChild(d);
     });
+    applyLang(box);
   }
 
   $('dlStart').onclick = function(){
@@ -1484,6 +1615,7 @@ details.adv > .card{margin-top:12px}
       ops.appendChild(b1); ops.appendChild(b2);
       box.appendChild(d);
     });
+    applyLang(box);
   }
 
   /* ---------------- 详情来源下拉 ---------------- */
@@ -1559,6 +1691,7 @@ details.adv > .card{margin-top:12px}
   fieldsBox.addEventListener('click', function(){ setTimeout(function(){ fillDetailFrom(); }, 0); }, true);
 
   applyTheme();
+  applyLang();
   renderTasks();
   renderSettings();
   renderYtSubChips();

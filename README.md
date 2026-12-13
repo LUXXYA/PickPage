@@ -91,3 +91,30 @@ assets/
 ## License
 
 MIT
+
+---
+
+## English
+
+PickPage is a small Android toolkit for scraping and downloading.
+
+- **Crawl**: paste a URL, tap any row on the page to auto-generate the CSS rule, then export CSV / JSON / Excel
+- **Download**: multi-connection segmented download with resume, all files land in `Download/PickPage/`
+- **Sniff**: open a page, capture the mp4 / m3u8 it requests, merge HLS segments (AES-128 supported)
+- **Bilibili**: resolve a URL, quality selectable in Settings
+- **Douyin**: share link in, watermark-free video out
+- **YouTube**: generates a quality/subtitle tuned `yt-dlp` command and can hand it to Termux
+
+UI follows Material Design 3 (type scale, full color-role tokens, filled text fields, segmented buttons, M3 sliders and navigation bar) with user-selectable accent colors.
+
+The interface ships in **简体中文 / English** — switch it in Settings → Appearance, or leave it on System.
+
+### Build
+
+```bash
+apt-get install -y openjdk-17-jdk-headless aapt apksigner zipalign zip \
+  google-android-platform-34-installer
+./build.sh
+```
+
+MIT licensed. For personal backup of content you have access to.
