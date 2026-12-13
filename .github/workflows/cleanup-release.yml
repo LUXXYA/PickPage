@@ -1,0 +1,28 @@
+name: Cleanup release
+
+on:
+  push:
+    paths:
+      - '.cleanup'
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Delete releases listed in .cleanup
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          while IFS= read -r tag; do
+            tag="$(echo "$tag" | tr -d '[:space:]')"
+            [ -z "$tag" ] && continue
+            echo "删除 $tag"
+            gh release delete "$tag" --yes --cleanup-tag || echo "没有这个 release"
+            git push origin ":refs/tags/$tag" || true
+          done < .cleanup
