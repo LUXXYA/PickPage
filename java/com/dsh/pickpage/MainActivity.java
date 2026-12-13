@@ -349,6 +349,30 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String openFolder() {
+            String[] uris = new String[]{
+                    "content://com.android.externalstorage.documents/document/primary%3ADownload%2FPickPage",
+                    "content://com.android.externalstorage.documents/document/primary%3ADownload"
+            };
+            for (String u : uris) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(Uri.parse(u), "vnd.android.document/directory");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    return "OK";
+                } catch (Throwable ignored) {
+                }
+            }
+            return "ERR 没有可用的文件管理器";
+        }
+
+        @JavascriptInterface
+        public String downloadDir() {
+            return "Download/PickPage";
+        }
+
+        @JavascriptInterface
         public String openUrl(String url) {
             try {
                 Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));

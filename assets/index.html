@@ -154,32 +154,31 @@ main{flex:1 1 auto; overflow-y:auto; padding:8px 16px 24px; -webkit-overflow-scr
 .chip.sel{background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent}
 
 /* ============ Slider ============ */
-.md-slider{position:relative; height:56px; margin:0}
+.md-slider{position:relative; height:56px; margin:6px 0 0}
 .md-slider .track{
-  position:absolute; top:26px; left:2px; right:2px; height:4px; border-radius:2px;
-  background:var(--surface-variant);
+  position:absolute; top:20px; left:2px; right:2px; height:16px; border-radius:8px;
+  background:var(--surface-container-highest);
 }
-.md-slider .fill{position:absolute; top:26px; left:2px; height:4px; border-radius:2px; background:var(--primary); z-index:2; pointer-events:none}
+.md-slider .fill{position:absolute; top:20px; left:2px; height:16px; border-radius:8px; background:var(--primary); z-index:2; pointer-events:none}
 .md-slider .stop{
-  position:absolute; top:28px; width:4px; height:4px; border-radius:2px;
-  background:var(--on-surface-variant); opacity:.55; z-index:3; pointer-events:none;
+  position:absolute; top:26px; width:4px; height:4px; border-radius:2px;
+  background:var(--on-secondary-container); opacity:.6; z-index:3; pointer-events:none;
 }
 .md-slider .bubble{
-  position:absolute; top:2px; transform:translateX(-50%);
+  position:absolute; top:-4px; transform:translateX(-50%);
   background:var(--primary); color:var(--on-primary);
   font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px;
   padding:2px 8px; border-radius:4px; white-space:nowrap; pointer-events:none; z-index:4;
 }
 .md-slider input{
   -webkit-appearance:none; appearance:none;
-  position:absolute; inset:0; width:100%; height:56px; margin:0; padding:0;
-  background:transparent; border:none; z-index:1;
+  position:absolute; top:0; bottom:0; left:2px; right:2px; width:calc(100% - 4px); height:56px;
+  margin:0; padding:0; background:transparent; border:none; z-index:1;
 }
 .md-slider input::-webkit-slider-runnable-track{height:56px; background:transparent}
 .md-slider input::-webkit-slider-thumb{
   -webkit-appearance:none; width:4px; height:44px; border-radius:2px;
   background:var(--primary); margin-top:6px;
-  box-shadow:0 0 0 0 var(--surface);
 }
 .md-scale{display:flex; justify-content:space-between; margin:-8px 0 16px; color:var(--on-surface-variant); font-size:11px; line-height:16px}
 .md-slider .bubble{min-width:38px; text-align:center; letter-spacing:0}
@@ -403,7 +402,7 @@ details.adv > .card{margin-top:12px}
         <label class="tf" style="flex:1"><input id="dlConns" value="4" inputmode="numeric" placeholder=" "><span class="tf__label">连接数</span><span class="tf__line"></span></label>
       </div>
       <button class="btn btn--filled btn--full" id="dlStart">开始下载</button>
-      <div class="helper" style="margin-top:12px">支持分片并发与断点续传，文件存到 下载/DSH-Go。</div>
+      <div class="helper" style="margin-top:12px">支持分片并发与断点续传，文件存到 下载/PickPage。</div>
     </div>
 
     <div class="card">
@@ -458,7 +457,10 @@ details.adv > .card{margin-top:12px}
 
     <div class="card">
       <div class="card__title">下载位置</div>
-      <div class="helper">所有文件保存到 <b>下载/DSH-Go/</b>，与系统下载目录一致。</div>
+      <div class="helper">所有文件保存到 <b>下载/PickPage/</b>（抓取导出、B 站、抖音、直链下载都在这里）。</div>
+      <div style="margin-top:12px">
+        <button class="btn btn--outlined btn--s" id="btnFolder">打开文件夹</button>
+      </div>
     </div>
 
     <div class="card card--filled">
@@ -1049,6 +1051,8 @@ details.adv > .card{margin-top:12px}
     for (var k in v) r.setProperty(k, v[k]);
   }
 
+  var REPO_URL = 'https://github.com/LUXXYA/PickPage';
+
   function openLink(url){
     if (hasBridge && typeof Bridge.openUrl === 'function') {
       var r = String(Bridge.openUrl(url));
@@ -1149,6 +1153,12 @@ details.adv > .card{margin-top:12px}
     var ver = '2.2';
     try { if (hasBridge && Bridge.appVersion) ver = Bridge.appVersion() || ver; } catch (e) {}
     if ($('aboutVer')) $('aboutVer').textContent = '版本 ' + ver + ' · Android 7.0+';
+    if ($('btnFolder')) $('btnFolder').onclick = function(){
+      if (hasBridge && typeof Bridge.openFolder === 'function') {
+        var r = String(Bridge.openFolder());
+        if (r.indexOf('OK') !== 0) $('repoHint').textContent = r.replace(/^ERR\s*/, '');
+      }
+    };
     if ($('btnRepo')) $('btnRepo').onclick = function(){ openLink(REPO_URL); };
     if ($('btnIssue')) $('btnIssue').onclick = function(){ openLink(REPO_URL + '/issues/new'); };
     if ($('btnShare')) $('btnShare').onclick = function(){ openLink(REPO_URL + '/releases'); };
@@ -1249,7 +1259,7 @@ details.adv > .card{margin-top:12px}
     var fmt = ytFormat(SET.ytQ);
     var subArg = subArgFor(SET.sub);
     var cmd = 'python3 -m yt_dlp -f "' + fmt + '" --merge-output-format mp4 ' + subArg
-      + '--ignore-errors --sleep-subtitles 1 --retries 5 -o "/sdcard/Download/DSH-Go/%(title).60s.%(ext)s" "' + u + '"';
+      + '--ignore-errors --sleep-subtitles 1 --retries 5 -o "/sdcard/Download/PickPage/%(title).60s.%(ext)s" "' + u + '"';
 
     var box = $('ytResult');
     box.innerHTML = '';

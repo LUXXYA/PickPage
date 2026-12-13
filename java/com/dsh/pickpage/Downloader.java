@@ -325,7 +325,7 @@ public class Downloader {
     public String publishFile(File src, String name, String mimeHint) throws Exception {
         if (android.os.Build.VERSION.SDK_INT < 29) {
             File base = ctx.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
-            File outDir = new File(base, "DSH-Go");
+            File outDir = new File(base, "PickPage");
             if (!outDir.exists()) outDir.mkdirs();
             File dst = new File(outDir, name);
             FileInputStream in = new FileInputStream(src);
@@ -344,7 +344,7 @@ public class Downloader {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/DSH-Go");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/PickPage");
         Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         if (uri == null) throw new Exception("无法创建下载文件");
         OutputStream os = ctx.getContentResolver().openOutputStream(uri);
@@ -358,7 +358,7 @@ public class Downloader {
             in.close();
             if (os != null) os.close();
         }
-        return "Download/DSH-Go/" + name;
+        return "Download/PickPage/" + name;
     }
 
     static String guessMime(String name) {
