@@ -23,14 +23,14 @@ git push -u origin main
 
 网页上：仓库 → Releases → Draft a new release
 
-- Tag：`v2.0`
-- 标题：`拾页 2.0`
+- Tag：`v2.1`
+- 标题：`拾页 2.1`
 - 附件：拖入 `pickpage.apk`，重命名为 `pickpage-2.0.apk`
 
 或用 gh：
 
 ```bash
-gh release create v2.0 pickpage.apk#pickpage-2.0.apk --title "拾页 2.0" --notes "抓取、下载、B 站、抖音、YouTube 助手"
+gh release create v2.0 pickpage.apk#pickpage-2.0.apk --title "拾页 2.1" --notes "抓取、下载、B 站、抖音、YouTube 助手"
 ```
 
 ## 4. 注意

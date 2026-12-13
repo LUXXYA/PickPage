@@ -6,23 +6,13 @@
 <title>拾页</title>
 <style>
 :root{
-  --primary:#6750A4; --on-primary:#FFFFFF;
-  --primary-container:#EADDFF; --on-primary-container:#21005D;
-  --secondary-container:#E8DEF8; --on-secondary-container:#1D192B;
-  --surface:#FEF7FF; --surface-container:#F3EDF7; --surface-high:#ECE6F0;
-  --on-surface:#1D1B20; --on-surface-variant:#49454F; --outline:#79747E; --outline-variant:#CAC4D0;
-  --error:#B3261E; --ok:#2E6B4F;
-  --r-md:16px; --r-sm:12px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --primary:#D0BCFF; --on-primary:#381E72;
-    --primary-container:#4F378B; --on-primary-container:#EADDFF;
-    --secondary-container:#4A4458; --on-secondary-container:#E8DEF8;
-    --surface:#141218; --surface-container:#211F26; --surface-high:#2B2930;
-    --on-surface:#E6E0E9; --on-surface-variant:#CAC4D0; --outline:#938F99; --outline-variant:#49454F;
-    --error:#F2B8B5; --ok:#9BD4B4;
-  }
+  --primary:#0B57D0; --on-primary:#FFFFFF;
+  --primary-container:#D3E3FD; --on-primary-container:#041E49;
+  --secondary-container:#E1E5EC; --on-secondary-container:#191C20;
+  --surface:#F8FAFD; --surface-container:#EDF1F6; --surface-high:#E4E9F0;
+  --on-surface:#191C20; --on-surface-variant:#44474E; --outline:#74777F; --outline-variant:#D6DAE2;
+  --error:#BA1A1A; --ok:#2E6B4F;
+  --r-lg:28px; --r-md:20px; --r-sm:12px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -31,88 +21,116 @@ body{
   font:15px/1.5 -apple-system,"Noto Sans SC","PingFang SC",Roboto,system-ui,sans-serif;
   display:flex; flex-direction:column; overflow:hidden;
 }
-header{padding:calc(env(safe-area-inset-top) + 12px) 20px 8px; display:flex; align-items:baseline; gap:10px; flex:0 0 auto}
-header h1{font-size:22px; margin:0; font-weight:600; letter-spacing:.5px}
+header{padding:calc(env(safe-area-inset-top) + 16px) 20px 10px; display:flex; align-items:baseline; gap:10px; flex:0 0 auto}
+header h1{font-size:26px; margin:0; font-weight:500; letter-spacing:.2px}
 header .sub{font-size:12.5px; color:var(--on-surface-variant)}
-main{flex:1 1 auto; overflow-y:auto; padding:4px 16px 16px; -webkit-overflow-scrolling:touch}
+main{flex:1 1 auto; overflow-y:auto; padding:6px 16px 20px; -webkit-overflow-scrolling:touch}
 .page{display:none}
 .page.on{display:block}
-.card{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin:0 0 12px}
-.card h2{font-size:13px; font-weight:600; margin:0 0 10px; color:var(--on-surface-variant); letter-spacing:.3px}
-label.f{display:block; margin-bottom:10px}
-label.f span{display:block; font-size:12px; color:var(--on-surface-variant); margin-bottom:4px}
+.card{background:var(--surface-container); border-radius:var(--r-md); padding:16px 18px; margin:0 0 12px}
+.card h2{font-size:13px; font-weight:600; margin:0 0 12px; color:var(--on-surface-variant); letter-spacing:.3px}
+label.f{display:block; margin-bottom:12px}
+label.f span{display:block; font-size:12px; color:var(--on-surface-variant); margin-bottom:6px}
 input,select{
-  width:100%; font:inherit; font-size:14px; color:var(--on-surface);
-  background:var(--surface-high); border:none; border-bottom:1px solid var(--outline);
-  border-radius:var(--r-sm) var(--r-sm) 2px 2px; padding:10px 12px; outline:none;
+  width:100%; font:inherit; font-size:15px; color:var(--on-surface);
+  background:var(--surface-high); border:none; border-radius:var(--r-sm) var(--r-sm) 4px 4px;
+  border-bottom:1px solid var(--outline); padding:12px 14px; outline:none;
 }
-input:focus,select:focus{border-bottom:2px solid var(--primary); padding-bottom:9px}
-input::placeholder{color:var(--on-surface-variant); opacity:.6}
-.row{display:flex; gap:8px}
+input:focus,select:focus{border-bottom:2px solid var(--primary); padding-bottom:11px}
+input::placeholder{color:var(--on-surface-variant); opacity:.7}
+.row{display:flex; gap:10px}
 .row > *{flex:1}
-.row > .w60{flex:0 0 64px}
-.row > .w80{flex:0 0 84px}
-button{font:inherit; font-weight:600; border:none; border-radius:100px; padding:11px 18px; cursor:pointer; background:transparent; color:var(--primary)}
-button:active{transform:scale(.98)}
+.row > .w60{flex:0 0 68px}
+.row > .w80{flex:0 0 88px}
+button{font:inherit; font-weight:600; border:none; border-radius:100px; padding:12px 20px; cursor:pointer; background:transparent; color:var(--primary)}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.5}
 .filled{background:var(--primary); color:var(--on-primary)}
 .tonal{background:var(--secondary-container); color:var(--on-secondary-container)}
 .ghost{background:transparent; color:var(--primary); padding:8px 12px; font-size:13.5px}
-.small{font-size:12.5px; padding:7px 12px}
-.actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:2px 0 12px}
-.actions .filled{flex:1; min-width:140px}
+.small{font-size:12.5px; padding:8px 14px}
+.actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 14px}
+.actions .filled{flex:1; min-width:150px}
 .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px}
-.chip{flex:0 0 auto; background:var(--surface-container); border:1px solid var(--outline-variant); color:var(--on-surface-variant); border-radius:100px; padding:6px 14px; font-size:12.5px; font-weight:500}
-.chip.sel{background:var(--primary-container); color:var(--on-primary-container); border-color:transparent}
+.chip{flex:0 0 auto; background:var(--surface-high); color:var(--on-surface-variant); border-radius:100px; padding:8px 16px; font-size:12.5px; font-weight:500}
+.chip.sel{background:var(--primary-container); color:var(--on-primary-container)}
 .status{font-size:12.5px; color:var(--on-surface-variant); min-height:20px; margin:2px 0 10px; display:flex; align-items:center; gap:6px}
 .status.err{color:var(--error)} .status.ok{color:var(--ok)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:0 0 auto}
 .spin{animation:sp .9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.fieldrow{display:flex; gap:6px; margin-bottom:8px; align-items:flex-end}
+.fieldrow{display:flex; gap:6px; margin-bottom:10px; align-items:flex-end}
 .fieldrow .n{flex:0 0 84px} .fieldrow .s{flex:1}
 .fieldrow .x{background:transparent;color:var(--on-surface-variant);font-size:16px;line-height:1;padding:10px 6px;flex:0 0 auto}
-.bar{display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+.bar{display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap}
 .bar b{font-size:13px; color:var(--on-surface-variant); font-weight:600}
 .tw{background:var(--surface-container); border-radius:var(--r-md); overflow:auto; max-height:46vh}
 table{border-collapse:collapse; width:100%; font-size:13px}
-th,td{padding:9px 12px; text-align:left; white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid var(--outline-variant)}
+th,td{padding:10px 14px; text-align:left; white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid var(--outline-variant)}
 th{position:sticky; top:0; background:var(--surface-high); font-size:11.5px; color:var(--on-surface-variant); font-weight:600; z-index:1}
 tr:last-child td{border-bottom:none}
-nav{
-  flex:0 0 auto; display:flex; background:var(--surface-high);
-  padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);
-}
-nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; font-size:11px; font-weight:500; color:var(--on-surface-variant); border-radius:14px}
-nav button .ic{font-size:18px; line-height:1}
-nav button.on{color:var(--primary); background:var(--primary-container)}
-nav button.on .ic{color:var(--on-primary-container)}
-.dl{background:var(--surface-container); border-radius:var(--r-md); padding:12px 14px; margin-bottom:10px}
+nav{flex:0 0 auto; display:flex; background:var(--surface-container); padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
+nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; font-size:11px; font-weight:500; color:var(--on-surface-variant); border-radius:16px; position:relative}
+nav button .ic{font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; width:56px; height:28px; border-radius:100px; transition:background .2s}
+nav button.on{color:var(--on-surface)}
+nav button.on .ic{background:var(--primary-container); color:var(--on-primary-container)}
+.dl{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin-bottom:10px}
 .dl .top{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
 .dl .nm{font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.dl .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:2px}
-.dl .ops{display:flex; gap:4px; margin-top:6px}
-.dl .ops button{font-size:12px; padding:6px 10px}
-.pb{height:6px; border-radius:3px; background:var(--surface-high); margin-top:8px; overflow:hidden}
+.dl .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:3px}
+.dl .ops{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+.dl .ops button{font-size:12px; padding:7px 12px}
+.pb{height:6px; border-radius:3px; background:var(--surface-high); margin-top:10px; overflow:hidden}
 .pb i{display:block; height:100%; background:var(--primary); width:0; transition:width .3s}
 .pb.done i{background:var(--ok)}
 .pb.err i{background:var(--error)}
-.tk{background:var(--surface-container); border-radius:var(--r-md); padding:12px 14px; margin-bottom:10px}
+.tk{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin-bottom:10px}
 .tk .nm{font-size:13.5px; font-weight:600}
-.tk .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
-.tk .ops{display:flex; gap:6px; margin-top:8px}
-.tk .ops button{font-size:12px; padding:6px 12px}
-.hint{font-size:11.5px; color:var(--on-surface-variant); margin-top:6px; line-height:1.45}
+.tk .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:3px; word-break:break-all}
+.tk .ops{display:flex; gap:8px; margin-top:10px}
+.tk .ops button{font-size:12px; padding:7px 14px}
+.hint{font-size:11.5px; color:var(--on-surface-variant); margin-top:8px; line-height:1.5}
 .empty{color:var(--on-surface-variant); font-size:13px; padding:14px 2px}
 details.adv{margin:0 0 12px}
 details.adv > summary{
   list-style:none; cursor:pointer; background:var(--surface-container);
-  border-radius:var(--r-md); padding:13px 16px; font-size:13px; font-weight:600; color:var(--on-surface-variant);
+  border-radius:var(--r-md); padding:14px 18px; font-size:13px; font-weight:600; color:var(--on-surface-variant);
 }
 details.adv > summary::-webkit-details-marker{display:none}
 details.adv > summary::after{content:"＋"; float:right; color:var(--primary)}
 details.adv[open] > summary::after{content:"－"}
 details.adv > .card{margin-top:12px}
-details.adv > .card:last-child{margin-bottom:0}
+
+/* ---------- MD3 滑条 ---------- */
+.md-slider{position:relative; height:56px; margin:2px 0 0}
+.md-slider .track{position:absolute; top:26px; left:0; right:0; height:16px; border-radius:8px; background:var(--surface-high); overflow:hidden}
+.md-slider .fill{position:absolute; top:26px; left:0; height:16px; border-radius:8px; background:var(--primary); pointer-events:none}
+.md-slider .stop{position:absolute; top:32px; width:4px; height:4px; border-radius:2px; background:var(--on-surface-variant); pointer-events:none}
+.md-slider input{
+  -webkit-appearance:none; appearance:none; position:absolute; inset:0; width:100%; height:56px;
+  background:transparent; border:none; padding:0; margin:0;
+}
+.md-slider input::-webkit-slider-runnable-track{height:56px; background:transparent}
+.md-slider input::-webkit-slider-thumb{
+  -webkit-appearance:none; width:6px; height:44px; border-radius:3px; background:var(--primary);
+  margin-top:6px; box-shadow:0 0 0 0 var(--surface-container);
+}
+.md-slider .bubble{
+  position:absolute; top:-4px; transform:translateX(-50%);
+  background:var(--primary); color:var(--on-primary); font-size:11px; font-weight:600;
+  padding:3px 8px; border-radius:100px; white-space:nowrap; pointer-events:none;
+}
+.md-slider .scale{display:flex; justify-content:space-between; font-size:11px; color:var(--on-surface-variant); margin-top:-10px}
+
+/* ---------- 色板 ---------- */
+.swatches{display:flex; gap:12px; flex-wrap:wrap; margin:4px 0 6px}
+.sw{width:36px;height:36px;border-radius:50%; border:2px solid transparent; padding:0}
+.sw.sel{border-color:var(--on-surface); box-shadow:inset 0 0 0 3px var(--surface-container)}
+
+/* ---------- 分段按钮 ---------- */
+.seg{display:flex; background:var(--surface-high); border-radius:100px; padding:4px; margin-bottom:12px}
+.seg button{flex:1; border-radius:100px; padding:9px 0; font-size:12.5px; color:var(--on-surface-variant); font-weight:500}
+.seg button.on{background:var(--primary-container); color:var(--on-primary-container)}
 </style>
 </head>
 <body>
@@ -264,26 +282,43 @@ details.adv > .card:last-child{margin-bottom:0}
   <!-- ================= 设置 ================= -->
   <section class="page" id="page-set">
     <div class="card">
-      <h2>B 站画质</h2>
-      <div class="chips" id="setBili"></div>
-      <div class="hint">取不到所选清晰度时会自动降到可用的最高档。</div>
+      <h2>外观</h2>
+      <div class="seg" id="setMode">
+        <button data-m="system">跟随系统</button>
+        <button data-m="light">浅色</button>
+        <button data-m="dark">深色</button>
+      </div>
+      <div class="hint" style="margin:2px 0 10px">主题色</div>
+      <div class="swatches" id="setAccent"></div>
+      <div class="hint" style="margin:14px 0 0">自定义色相</div>
+      <div id="hueBox"></div>
     </div>
+
+    <div class="card">
+      <h2>B 站画质</h2>
+      <div id="biliBox"></div>
+      <div class="hint">拿不到所选档位时会自动降到账号可用的最高档。</div>
+    </div>
+
     <div class="card">
       <h2>YouTube 画质</h2>
-      <div class="chips" id="setYt"></div>
+      <div id="ytBox"></div>
       <div class="hint">YouTube 走终端里的 yt-dlp，这里只影响生成的命令。</div>
     </div>
+
     <div class="card">
       <h2>YouTube 字幕</h2>
-      <div class="chips" id="setSub"></div>
+      <div id="subBox"></div>
     </div>
+
     <div class="card">
       <h2>下载位置</h2>
       <div class="hint">所有文件都存到 <b>下载/DSH-Go/</b>，和系统下载目录一致。</div>
     </div>
+
     <div class="card">
       <h2>关于</h2>
-      <div class="hint" id="aboutText">拾页 2.0 · 本地抓取与下载工具</div>
+      <div class="hint" id="aboutText">拾页 2.1</div>
     </div>
   </section>
 
@@ -769,37 +804,158 @@ details.adv > .card:last-child{margin-bottom:0}
       box.appendChild(d);
     });
   }
-  /* ---------------- 设置 ---------------- */
-  var DEF_SET = { biliQn: 80, ytQ: '1080p60', sub: 'zh-en' };
+  /* ---------------- 主题 ---------------- */
+  var DEF_SET = { mode: 'system', hue: 218, sat: 74, biliQn: 80, ytQ: '1080p60', sub: 'zh-en', accent: 218 };
   var SET = (function(){
+    var d = JSON.parse(JSON.stringify(DEF_SET));
     try {
       var o = JSON.parse(localStorage.getItem('pp_set') || 'null');
-      if (o) return { biliQn: o.biliQn || 80, ytQ: o.ytQ || '1080p60', sub: o.sub || 'zh-en' };
+      if (o) for (var k in d) if (o[k] !== undefined) d[k] = o[k];
     } catch (e) {}
-    return { biliQn: 80, ytQ: '1080p60', sub: 'zh-en' };
+    return d;
   })();
   function saveSet(){ try { localStorage.setItem('pp_set', JSON.stringify(SET)); } catch (e) {} }
 
-  var BILI_Q = [[80,'1080P'],[64,'720P'],[32,'480P'],[16,'360P']];
-  var YT_Q = [['1080p60','1080P60'],['1080p','1080P'],['720p60','720P60'],['720p','720P'],['480p','480P']];
-  var SUB_Q = [['zh-en','中文优先·英文兜底'],['zh','只要中文'],['none','不要字幕']];
+  var PRESETS = [
+    [218, '蓝'], [265, '紫'], [180, '青'], [140, '绿'],
+    [40, '琥珀'], [330, '粉'], [8, '红'], [220, '灰']
+  ];
 
-  function chips(box, list, cur, onPick){
-    box.innerHTML = '';
-    list.forEach(function(item){
-      var v = item[0], label = item[1];
-      var b = document.createElement('button');
-      b.className = 'chip' + (String(v) === String(cur) ? ' sel' : '');
-      b.textContent = label;
-      b.onclick = function(){ onPick(v); };
-      box.appendChild(b);
-    });
+  function H(h, s, l){ return 'hsl(' + h + ' ' + s + '% ' + l + '%)'; }
+
+  function applyTheme(){
+    var dark = SET.mode === 'dark' || (SET.mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var h = SET.hue, s = SET.sat;
+    var r = document.documentElement.style;
+    var v;
+    if (dark) {
+      v = {
+        '--primary': H(h, Math.min(80, s * 0.85), 80),
+        '--on-primary': H(h, 70, 16),
+        '--primary-container': H(h, Math.min(70, s), 30),
+        '--on-primary-container': H(h, Math.min(70, s * 0.9), 92),
+        '--secondary-container': H(h, 16, 30),
+        '--on-secondary-container': H(h, 30, 90),
+        '--surface': H(h, 14, 7),
+        '--surface-container': H(h, 12, 11),
+        '--surface-high': H(h, 11, 16),
+        '--on-surface': H(h, 10, 90),
+        '--on-surface-variant': H(h, 10, 76),
+        '--outline': H(h, 8, 58),
+        '--outline-variant': H(h, 9, 28),
+        '--error': '#FFB4AB',
+        '--ok': '#9BD4B4'
+      };
+    } else {
+      v = {
+        '--primary': H(h, s, 38),
+        '--on-primary': '#FFFFFF',
+        '--primary-container': H(h, Math.min(92, s + 24), 90),
+        '--on-primary-container': H(h, s, 14),
+        '--secondary-container': H(h, 18, 92),
+        '--on-secondary-container': H(h, 20, 14),
+        '--surface': H(h, 28, 98.5),
+        '--surface-container': H(h, 22, 95),
+        '--surface-high': H(h, 20, 91),
+        '--on-surface': H(h, 12, 12),
+        '--on-surface-variant': H(h, 8, 30),
+        '--outline': H(h, 8, 48),
+        '--outline-variant': H(h, 14, 84),
+        '--error': '#BA1A1A',
+        '--ok': '#2E6B4F'
+      };
+    }
+    for (var k in v) r.setProperty(k, v[k]);
   }
+
+  /* ---------------- MD3 滑条 ---------------- */
+  function buildSlider(box, opts){
+    var labels = opts.labels;
+    var n = labels.length;
+    box.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'md-slider';
+    var track = document.createElement('div'); track.className = 'track';
+    if (opts.gradient) track.style.background = 'linear-gradient(90deg,#ff5f5f,#ffd85f,#7de07d,#5fd8ff,#a97dff,#ff5fbf)';
+    var fill = document.createElement('div'); fill.className = 'fill';
+    var bubble = document.createElement('div'); bubble.className = 'bubble';
+    var input = document.createElement('input');
+    input.type = 'range';
+    input.min = 0; input.max = n - 1; input.step = 1;
+    input.value = opts.value;
+    wrap.appendChild(track);
+    if (!opts.gradient) wrap.appendChild(fill);
+    wrap.appendChild(bubble);
+    for (var i = 0; i < n; i++){
+      var st = document.createElement('div');
+      st.className = 'stop';
+      st.style.left = 'calc(' + (i * 100 / (n - 1)) + '% - 2px)';
+      wrap.appendChild(st);
+    }
+    wrap.appendChild(input);
+    var scale = document.createElement('div');
+    scale.className = 'scale';
+    scale.innerHTML = '<span>' + labels[0] + '</span><span>' + labels[n - 1] + '</span>';
+    box.appendChild(wrap);
+    box.appendChild(scale);
+
+    function sync(){
+      var i = +input.value;
+      var pct = n > 1 ? i * 100 / (n - 1) : 0;
+      if (!opts.gradient) fill.style.width = pct + '%';
+      bubble.textContent = labels[i];
+      var bp = Math.max(7, Math.min(93, pct));
+      bubble.style.left = bp + '%';
+    }
+    input.addEventListener('input', function(){ sync(); opts.onInput(+input.value); });
+    sync();
+    return input;
+  }
+
   function renderSettings(){
-    chips($('setBili'), BILI_Q, SET.biliQn, function(v){ SET.biliQn = v; saveSet(); renderSettings(); });
-    chips($('setYt'), YT_Q, SET.ytQ, function(v){ SET.ytQ = v; saveSet(); renderSettings(); });
-    chips($('setSub'), SUB_Q, SET.sub, function(v){ SET.sub = v; saveSet(); renderSettings(); });
-    $('aboutText').textContent = '拾页 2.0 · 本地抓取与下载工具 · 文件存到 下载/DSH-Go';
+    // 明暗
+    Array.prototype.forEach.call(document.querySelectorAll('#setMode button'), function(b){
+      b.classList.toggle('on', b.dataset.m === SET.mode);
+      b.onclick = function(){ SET.mode = b.dataset.m; saveSet(); applyTheme(); renderSettings(); };
+    });
+    // 色板
+    var sw = $('setAccent');
+    sw.innerHTML = '';
+    PRESETS.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.className = 'sw' + (SET.hue === p[0] ? ' sel' : '');
+      b.style.background = H(p[0], p[0] === 220 && i === 7 ? 4 : 62, 48);
+      b.title = p[1];
+      b.onclick = function(){ SET.hue = p[0]; SET.sat = (p[0] === 220 && i === 7) ? 5 : 74; saveSet(); applyTheme(); renderSettings(); };
+      sw.appendChild(b);
+    });
+    // 色相滑条
+    var hueLabels = [];
+    for (var i = 0; i <= 36; i++) hueLabels.push(String(i * 10));
+    buildSlider($('hueBox'), {
+      labels: hueLabels, value: Math.round(SET.hue / 10), gradient: true,
+      onInput: function(v){ SET.hue = v * 10; if (SET.sat < 30) SET.sat = 74; saveSet(); applyTheme(); }
+    });
+    // 画质
+    var BILI = [16, 32, 64, 80];
+    var BILI_L = ['360P', '480P', '720P', '1080P'];
+    buildSlider($('biliBox'), {
+      labels: BILI_L, value: Math.max(0, BILI.indexOf(SET.biliQn)),
+      onInput: function(i){ SET.biliQn = BILI[i]; saveSet(); }
+    });
+    var YT = ['480p', '720p', '720p60', '1080p', '1080p60'];
+    var YT_L = ['480P', '720P', '720P60', '1080P', '1080P60'];
+    buildSlider($('ytBox'), {
+      labels: YT_L, value: Math.max(0, YT.indexOf(SET.ytQ)),
+      onInput: function(i){ SET.ytQ = YT[i]; saveSet(); }
+    });
+    var SUB = ['none', 'zh', 'zh-en'];
+    var SUB_L = ['不要字幕', '只要中文', '中文优先·英文兜底'];
+    buildSlider($('subBox'), {
+      labels: SUB_L, value: Math.max(0, SUB.indexOf(SET.sub)),
+      onInput: function(i){ SET.sub = SUB[i]; saveSet(); }
+    });
+    $('aboutText').textContent = '拾页 2.1 · 本地抓取与下载工具 · 文件存到 下载/DSH-Go';
   }
 
   /* ---------------- 抖音 ---------------- */
@@ -1176,8 +1332,10 @@ details.adv > .card:last-child{margin-bottom:0}
   fieldsBox.addEventListener('input', function(){ fillDetailFrom(); }, true);
   fieldsBox.addEventListener('click', function(){ setTimeout(function(){ fillDetailFrom(); }, 0); }, true);
 
+  applyTheme();
   renderTasks();
   renderSettings();
+  if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
 })();
 </script>
 </body>
