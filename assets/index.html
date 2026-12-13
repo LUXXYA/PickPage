@@ -242,6 +242,8 @@ details.adv > .card{margin-top:12px}
       <label class="f"><span>视频链接或视频 ID</span>
         <input id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
       </label>
+      <div class="hint" style="margin:0 0 6px">字幕</div>
+      <div class="chips" id="ytSubChips"></div>
       <button class="filled" id="ytBtn" style="width:100%">生成下载命令</button>
       <div id="ytResult"></div>
       <div class="hint">最高 1080P60；字幕优先中文（zh-CN / zh-Hans），没有中文就嵌英文字幕。点「复制命令」自己粘，或点「打开终端」直接跑（需 Termux 开启 allow-external-apps，否则退回只打开终端）。文件存到 下载/DSH-Go。</div>
@@ -318,7 +320,22 @@ details.adv > .card{margin-top:12px}
 
     <div class="card">
       <h2>关于</h2>
-      <div class="hint" id="aboutText">拾页 2.1</div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="width:52px;height:52px;border-radius:16px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto">拾</div>
+        <div>
+          <div style="font-size:15px;font-weight:600">拾页 PickPage</div>
+          <div style="font-size:12px;color:var(--on-surface-variant)" id="aboutVer">版本 …</div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:12px">手机上的抓取与下载工具：网页点选抓数据、多线程下载、媒体嗅探、B 站/抖音下载。</div>
+      <label class="f" style="margin:12px 0 8px"><span>仓库地址（填一次，按钮就能直达）</span>
+        <input id="repoInput" placeholder="https://github.com/你的名字/pickpage" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row">
+        <button class="tonal small" id="btnRepo">GitHub 仓库</button>
+        <button class="tonal small" id="btnIssue">反馈问题</button>
+      </div>
+      <div class="hint" id="repoHint" style="margin-top:8px">MIT 许可 · 仅供个人备份自己有权访问的内容</div>
     </div>
   </section>
 
@@ -805,7 +822,7 @@ details.adv > .card{margin-top:12px}
     });
   }
   /* ---------------- 主题 ---------------- */
-  var DEF_SET = { mode: 'system', hue: 218, sat: 74, biliQn: 80, ytQ: '1080p60', sub: 'zh-en', accent: 218 };
+  var DEF_SET = { mode: 'system', hue: 218, sat: 74, biliQn: 80, ytQ: '1080p60', sub: 'zh-en', repo: '' };
   var SET = (function(){
     var d = JSON.parse(JSON.stringify(DEF_SET));
     try {
@@ -868,6 +885,14 @@ details.adv > .card{margin-top:12px}
     for (var k in v) r.setProperty(k, v[k]);
   }
 
+  function openLink(url){
+    if (hasBridge && typeof Bridge.openUrl === 'function') {
+      var r = String(Bridge.openUrl(url));
+      if (r.indexOf('OK') === 0) return;
+    }
+    try { window.open(url, '_blank'); } catch (e) {}
+  }
+
   /* ---------------- MD3 滑条 ---------------- */
   function buildSlider(box, opts){
     var labels = opts.labels;
@@ -913,6 +938,7 @@ details.adv > .card{margin-top:12px}
   }
 
   function renderSettings(){
+    renderYtSubChips();
     // 明暗
     Array.prototype.forEach.call(document.querySelectorAll('#setMode button'), function(b){
       b.classList.toggle('on', b.dataset.m === SET.mode);
@@ -949,13 +975,33 @@ details.adv > .card{margin-top:12px}
       labels: YT_L, value: Math.max(0, YT.indexOf(SET.ytQ)),
       onInput: function(i){ SET.ytQ = YT[i]; saveSet(); }
     });
-    var SUB = ['none', 'zh', 'zh-en'];
-    var SUB_L = ['不要字幕', '只要中文', '中文优先·英文兜底'];
+    var SUB = ['none', 'zh', 'en', 'zh-en', 'en-zh'];
+    var SUB_L = ['不要字幕', '只要中文', '只要英文', '中文优先', '英文优先'];
     buildSlider($('subBox'), {
       labels: SUB_L, value: Math.max(0, SUB.indexOf(SET.sub)),
       onInput: function(i){ SET.sub = SUB[i]; saveSet(); }
     });
-    $('aboutText').textContent = '拾页 2.1 · 本地抓取与下载工具 · 文件存到 下载/DSH-Go';
+    var ver = '2.2';
+    try { if (hasBridge && Bridge.appVersion) ver = Bridge.appVersion() || ver; } catch (e) {}
+    if ($('aboutVer')) $('aboutVer').textContent = '版本 ' + ver + ' · Android 7.0+';
+    var ri = $('repoInput');
+    if (ri) {
+      ri.value = SET.repo || '';
+      ri.onchange = function(){
+        SET.repo = ri.value.trim().replace(/\/$/, '');
+        saveSet();
+        $('repoHint').textContent = SET.repo ? '已保存：' + SET.repo : '还没填仓库地址';
+      };
+      $('repoHint').textContent = SET.repo ? '已保存：' + SET.repo : 'MIT 许可 · 仅供个人备份自己有权访问的内容';
+    }
+    if ($('btnRepo')) $('btnRepo').onclick = function(){
+      if (!SET.repo) { $('repoHint').textContent = '先在上面填仓库地址'; $('repoInput').focus(); return; }
+      openLink(SET.repo);
+    };
+    if ($('btnIssue')) $('btnIssue').onclick = function(){
+      if (!SET.repo) { $('repoHint').textContent = '先在上面填仓库地址'; $('repoInput').focus(); return; }
+      openLink(SET.repo + '/issues/new');
+    };
   }
 
   /* ---------------- 抖音 ---------------- */
@@ -1011,6 +1057,29 @@ details.adv > .card{margin-top:12px}
   };
 
   /* ---------------- YouTube 助手 ---------------- */
+  function subArgFor(v){
+    var zh = 'zh-CN,zh-Hans,zh', en = 'en,en-orig';
+    if (v === 'none') return '';
+    if (v === 'zh') return '--write-subs --write-auto-subs --sub-langs "' + zh + '" --embed-subs ';
+    if (v === 'en') return '--write-subs --write-auto-subs --sub-langs "' + en + '" --embed-subs ';
+    if (v === 'en-zh') return '--write-subs --write-auto-subs --sub-langs "' + en + ',' + zh + '" --embed-subs ';
+    return '--write-subs --write-auto-subs --sub-langs "' + zh + ',' + en + '" --embed-subs ';
+  }
+
+  function renderYtSubChips(){
+    var box = $('ytSubChips');
+    if (!box) return;
+    var list = [['zh-en','中文优先'],['zh','中文'],['en','英文'],['en-zh','英文优先'],['none','不要']];
+    box.innerHTML = '';
+    list.forEach(function(it){
+      var b = document.createElement('button');
+      b.className = 'chip' + (SET.sub === it[0] ? ' sel' : '');
+      b.textContent = it[1];
+      b.onclick = function(){ SET.sub = it[0]; saveSet(); renderYtSubChips(); renderSettings(); };
+      box.appendChild(b);
+    });
+  }
+
   function ytFormat(q){
     var m = { '1080p60': [1080, 60], '1080p': [1080, 30], '720p60': [720, 60], '720p': [720, 30], '480p': [480, 30] };
     var v = m[q] || [1080, 60];
@@ -1028,10 +1097,7 @@ details.adv > .card{margin-top:12px}
     else { setStatus($('dlStatus'), '这看着不像 YouTube 链接', 'err'); return; }
 
     var fmt = ytFormat(SET.ytQ);
-    var subArg = SET.sub === 'none' ? ''
-      : (SET.sub === 'zh'
-        ? '--write-subs --write-auto-subs --sub-langs "zh-CN,zh-Hans,zh" --embed-subs '
-        : '--write-subs --write-auto-subs --sub-langs "zh-CN,zh-Hans,zh,en,en-orig" --embed-subs ');
+    var subArg = subArgFor(SET.sub);
     var cmd = 'python3 -m yt_dlp -f "' + fmt + '" --merge-output-format mp4 ' + subArg
       + '--ignore-errors --sleep-subtitles 1 --retries 5 -o "/sdcard/Download/DSH-Go/%(title).60s.%(ext)s" "' + u + '"';
 
@@ -1335,6 +1401,7 @@ details.adv > .card{margin-top:12px}
   applyTheme();
   renderTasks();
   renderSettings();
+  renderYtSubChips();
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
 })();
 </script>

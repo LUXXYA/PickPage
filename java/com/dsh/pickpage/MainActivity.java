@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
@@ -345,6 +346,27 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {
             }
             return "ERR 没装 Termux，去应用商店装一个";
+        }
+
+        @JavascriptInterface
+        public String openUrl(String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return "OK";
+            } catch (Throwable e) {
+                return "ERR " + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Throwable e) {
+                return "";
+            }
         }
 
         @JavascriptInterface
