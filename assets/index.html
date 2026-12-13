@@ -3,138 +3,298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#415F91">
 <title>拾页</title>
 <style>
+/* ============ M3 Tokens ============ */
 :root{
-  --primary:#0B57D0; --on-primary:#FFFFFF;
-  --primary-container:#D3E3FD; --on-primary-container:#041E49;
-  --secondary-container:#E1E5EC; --on-secondary-container:#191C20;
-  --surface:#F8FAFD; --surface-container:#EDF1F6; --surface-high:#E4E9F0;
-  --on-surface:#191C20; --on-surface-variant:#44474E; --outline:#74777F; --outline-variant:#D6DAE2;
-  --error:#BA1A1A; --ok:#2E6B4F;
-  --r-lg:28px; --r-md:20px; --r-sm:12px;
+  --primary:#415F91; --on-primary:#FFFFFF;
+  --primary-container:#D6E3FF; --on-primary-container:#001B3E;
+  --secondary:#565F71; --on-secondary:#FFFFFF;
+  --secondary-container:#DAE2F9; --on-secondary-container:#131C2B;
+  --tertiary:#705575; --on-tertiary:#FFFFFF;
+  --tertiary-container:#FAD8FD; --on-tertiary-container:#28132E;
+  --error:#BA1A1A; --on-error:#FFFFFF;
+  --error-container:#FFDAD6; --on-error-container:#410002;
+  --background:#FAF9FD; --on-background:#191C20;
+  --surface:#FAF9FD; --on-surface:#191C20;
+  --surface-variant:#E1E2EC; --on-surface-variant:#44474F;
+  --surface-container-lowest:#FFFFFF;
+  --surface-container-low:#F4F3FA;
+  --surface-container:#EEEDF4;
+  --surface-container-high:#E8E7EE;
+  --surface-container-highest:#E2E2E9;
+  --outline:#74777F; --outline-variant:#C4C6D0;
+  --inverse-surface:#2F3033; --inverse-on-surface:#F0F0F6; --inverse-primary:#AAC7FF;
+  --scrim:#000000;
+  --elev1:0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+  --elev2:0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+  --elev3:0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.30);
+  --ease:cubic-bezier(.2,0,0,1);
+  --dur:200ms;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+/* ============ Type scale ============ */
+html{height:100%}
 body{
+  margin:0; height:100%;
   background:var(--surface); color:var(--on-surface);
-  font:15px/1.5 -apple-system,"Noto Sans SC","PingFang SC",Roboto,system-ui,sans-serif;
+  font-family:Roboto,-apple-system,"Noto Sans SC","PingFang SC",system-ui,sans-serif;
+  font-size:14px; line-height:20px; letter-spacing:.25px;
   display:flex; flex-direction:column; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
 }
-header{padding:calc(env(safe-area-inset-top) + 16px) 20px 10px; display:flex; align-items:baseline; gap:10px; flex:0 0 auto}
-header h1{font-size:26px; margin:0; font-weight:500; letter-spacing:.2px}
-header .sub{font-size:12.5px; color:var(--on-surface-variant)}
-main{flex:1 1 auto; overflow-y:auto; padding:6px 16px 20px; -webkit-overflow-scrolling:touch}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.t-title-large{font-size:22px; line-height:28px; font-weight:400; letter-spacing:0}
+.t-title-medium{font-size:16px; line-height:24px; font-weight:500; letter-spacing:.15px}
+.t-title-small{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px}
+.t-body-large{font-size:16px; line-height:24px; letter-spacing:.5px}
+.t-body-medium{font-size:14px; line-height:20px; letter-spacing:.25px}
+.t-body-small{font-size:12px; line-height:16px; letter-spacing:.4px}
+.t-label-large{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px}
+.t-label-medium{font-size:12px; line-height:16px; font-weight:500; letter-spacing:.5px}
+.t-label-small{font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px}
+
+/* ============ Top app bar ============ */
+.topbar{
+  flex:0 0 auto; height:64px; display:flex; align-items:center; gap:12px;
+  padding:calc(env(safe-area-inset-top)) 16px 0 16px;
+  background:var(--surface); position:relative; z-index:2;
+}
+.topbar__title{font-size:22px; line-height:28px; font-weight:400; flex:0 0 auto}
+.topbar__sub{font-size:12px; line-height:16px; color:var(--on-surface-variant); flex:1 1 auto; margin-left:4px}
+.icon-btn{
+  width:48px; height:48px; border-radius:50%; border:none; background:transparent;
+  color:var(--on-surface-variant); display:flex; align-items:center; justify-content:center;
+  margin-right:-8px;
+}
+.icon-btn svg{width:24px;height:24px;fill:currentColor}
+.icon-btn:active{background:var(--surface-container-high)}
+
+/* ============ Main ============ */
+main{flex:1 1 auto; overflow-y:auto; padding:8px 16px 24px; -webkit-overflow-scrolling:touch}
 .page{display:none}
 .page.on{display:block}
-.card{background:var(--surface-container); border-radius:var(--r-md); padding:16px 18px; margin:0 0 12px}
-.card h2{font-size:13px; font-weight:600; margin:0 0 12px; color:var(--on-surface-variant); letter-spacing:.3px}
-label.f{display:block; margin-bottom:12px}
-label.f span{display:block; font-size:12px; color:var(--on-surface-variant); margin-bottom:6px}
-input,select{
-  width:100%; font:inherit; font-size:15px; color:var(--on-surface);
-  background:var(--surface-high); border:none; border-radius:var(--r-sm) var(--r-sm) 4px 4px;
-  border-bottom:1px solid var(--outline); padding:12px 14px; outline:none;
-}
-input:focus,select:focus{border-bottom:2px solid var(--primary); padding-bottom:11px}
-input::placeholder{color:var(--on-surface-variant); opacity:.7}
-.row{display:flex; gap:10px}
-.row > *{flex:1}
-.row > .w60{flex:0 0 68px}
-.row > .w80{flex:0 0 88px}
-button{font:inherit; font-weight:600; border:none; border-radius:100px; padding:12px 20px; cursor:pointer; background:transparent; color:var(--primary)}
-button:active{transform:scale(.985)}
-button:disabled{opacity:.5}
-.filled{background:var(--primary); color:var(--on-primary)}
-.tonal{background:var(--secondary-container); color:var(--on-secondary-container)}
-.ghost{background:transparent; color:var(--primary); padding:8px 12px; font-size:13.5px}
-.small{font-size:12.5px; padding:8px 14px}
-.actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 14px}
-.actions .filled{flex:1; min-width:150px}
-.chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px}
-.chip{flex:0 0 auto; background:var(--surface-high); color:var(--on-surface-variant); border-radius:100px; padding:8px 16px; font-size:12.5px; font-weight:500}
-.chip.sel{background:var(--primary-container); color:var(--on-primary-container)}
-.status{font-size:12.5px; color:var(--on-surface-variant); min-height:20px; margin:2px 0 10px; display:flex; align-items:center; gap:6px}
-.status.err{color:var(--error)} .status.ok{color:var(--ok)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:0 0 auto}
-.spin{animation:sp .9s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.fieldrow{display:flex; gap:6px; margin-bottom:10px; align-items:flex-end}
-.fieldrow .n{flex:0 0 84px} .fieldrow .s{flex:1}
-.fieldrow .x{background:transparent;color:var(--on-surface-variant);font-size:16px;line-height:1;padding:10px 6px;flex:0 0 auto}
-.bar{display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap}
-.bar b{font-size:13px; color:var(--on-surface-variant); font-weight:600}
-.tw{background:var(--surface-container); border-radius:var(--r-md); overflow:auto; max-height:46vh}
-table{border-collapse:collapse; width:100%; font-size:13px}
-th,td{padding:10px 14px; text-align:left; white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid var(--outline-variant)}
-th{position:sticky; top:0; background:var(--surface-high); font-size:11.5px; color:var(--on-surface-variant); font-weight:600; z-index:1}
-tr:last-child td{border-bottom:none}
-nav{flex:0 0 auto; display:flex; background:var(--surface-container); padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
-nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; font-size:11px; font-weight:500; color:var(--on-surface-variant); border-radius:16px; position:relative}
-nav button .ic{font-size:19px; line-height:1; display:flex; align-items:center; justify-content:center; width:56px; height:28px; border-radius:100px; transition:background .2s}
-nav button.on{color:var(--on-surface)}
-nav button.on .ic{background:var(--primary-container); color:var(--on-primary-container)}
-.dl{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin-bottom:10px}
-.dl .top{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
-.dl .nm{font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.dl .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:3px}
-.dl .ops{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
-.dl .ops button{font-size:12px; padding:7px 12px}
-.pb{height:6px; border-radius:3px; background:var(--surface-high); margin-top:10px; overflow:hidden}
-.pb i{display:block; height:100%; background:var(--primary); width:0; transition:width .3s}
-.pb.done i{background:var(--ok)}
-.pb.err i{background:var(--error)}
-.tk{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin-bottom:10px}
-.tk .nm{font-size:13.5px; font-weight:600}
-.tk .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:3px; word-break:break-all}
-.tk .ops{display:flex; gap:8px; margin-top:10px}
-.tk .ops button{font-size:12px; padding:7px 14px}
-.hint{font-size:11.5px; color:var(--on-surface-variant); margin-top:8px; line-height:1.5}
-.empty{color:var(--on-surface-variant); font-size:13px; padding:14px 2px}
-details.adv{margin:0 0 12px}
-details.adv > summary{
-  list-style:none; cursor:pointer; background:var(--surface-container);
-  border-radius:var(--r-md); padding:14px 18px; font-size:13px; font-weight:600; color:var(--on-surface-variant);
-}
-details.adv > summary::-webkit-details-marker{display:none}
-details.adv > summary::after{content:"＋"; float:right; color:var(--primary)}
-details.adv[open] > summary::after{content:"－"}
-details.adv > .card{margin-top:12px}
 
-/* ---------- MD3 滑条 ---------- */
-.md-slider{position:relative; height:56px; margin:2px 0 0}
-.md-slider .track{position:absolute; top:26px; left:0; right:0; height:16px; border-radius:8px; background:var(--surface-high); overflow:hidden}
-.md-slider .fill{position:absolute; top:26px; left:0; height:16px; border-radius:8px; background:var(--primary); pointer-events:none}
-.md-slider .stop{position:absolute; top:32px; width:4px; height:4px; border-radius:2px; background:var(--on-surface-variant); pointer-events:none}
+/* ============ Card ============ */
+.card{
+  background:var(--surface-container); border-radius:12px;
+  padding:16px; margin:0 0 12px;
+}
+.card--filled{background:var(--surface-container-highest)}
+.card__title{
+  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
+  color:var(--on-surface-variant); margin-bottom:12px;
+}
+
+/* ============ Text field (filled) ============ */
+.tf{position:relative; display:block; margin:0 0 16px}
+.tf input{
+  width:100%; height:56px; padding:20px 16px 6px;
+  background:var(--surface-container-highest);
+  border:none; border-radius:4px 4px 0 0;
+  border-bottom:1px solid var(--outline);
+  color:var(--on-surface); font-size:16px; line-height:24px; letter-spacing:.5px;
+  outline:none; appearance:none;
+}
+.tf input::placeholder{color:transparent}
+.tf__label{
+  position:absolute; left:16px; top:17px; pointer-events:none;
+  font-size:16px; line-height:24px; letter-spacing:.5px; color:var(--on-surface-variant);
+  transition:top var(--dur) var(--ease), font-size var(--dur) var(--ease);
+}
+.tf input:focus + .tf__label,
+.tf input:not(:placeholder-shown) + .tf__label{top:8px; font-size:12px; line-height:16px; letter-spacing:.4px}
+.tf input:focus{border-bottom-color:transparent}
+.tf__line{
+  position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:1px;
+  background:var(--primary); transform:scaleX(0); transform-origin:center;
+  transition:transform var(--dur) var(--ease);
+}
+.tf input:focus ~ .tf__line{transform:scaleX(1)}
+.tf--dense input{height:48px; padding-top:16px}
+
+/* ============ Buttons ============ */
+.btn{
+  position:relative; overflow:hidden;
+  height:40px; padding:0 24px; border:none; border-radius:20px;
+  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  transition:background var(--dur) var(--ease);
+}
+.btn--filled{background:var(--primary); color:var(--on-primary)}
+.btn--tonal{background:var(--secondary-container); color:var(--on-secondary-container)}
+.btn--outlined{background:transparent; color:var(--primary); border:1px solid var(--outline); padding:0 23px}
+.btn--text{background:transparent; color:var(--primary); padding:0 12px}
+.btn--full{width:100%}
+.btn--s{height:32px; padding:0 16px; font-size:13px}
+.btn:disabled{background:rgba(0,0,0,.12); color:rgba(0,0,0,.38); border-color:transparent}
+.btn:active::after{content:""; position:absolute; inset:0; background:currentColor; opacity:.12}
+
+/* ============ Segmented button ============ */
+.seg{display:flex; border:1px solid var(--outline); border-radius:20px; overflow:hidden; height:40px; margin-bottom:16px}
+.seg button{
+  flex:1; border:none; background:transparent; color:var(--on-surface);
+  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
+  border-right:1px solid var(--outline); transition:background var(--dur) var(--ease);
+}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--secondary-container); color:var(--on-secondary-container)}
+
+/* ============ Chips ============ */
+.chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin:0 0 4px; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto; height:32px; padding:0 14px; border-radius:8px;
+  border:1px solid var(--outline-variant); background:transparent;
+  color:var(--on-surface-variant); font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
+  transition:background var(--dur) var(--ease);
+}
+.chip.sel{background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent}
+
+/* ============ Slider ============ */
+.md-slider{position:relative; height:56px; margin:0}
+.md-slider .track{
+  position:absolute; top:26px; left:2px; right:2px; height:4px; border-radius:2px;
+  background:var(--surface-variant);
+}
+.md-slider .fill{position:absolute; top:26px; left:2px; height:4px; border-radius:2px; background:var(--primary); z-index:2; pointer-events:none}
+.md-slider .stop{
+  position:absolute; top:28px; width:4px; height:4px; border-radius:2px;
+  background:var(--on-surface-variant); opacity:.55; z-index:3; pointer-events:none;
+}
+.md-slider .bubble{
+  position:absolute; top:2px; transform:translateX(-50%);
+  background:var(--primary); color:var(--on-primary);
+  font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px;
+  padding:2px 8px; border-radius:4px; white-space:nowrap; pointer-events:none; z-index:4;
+}
 .md-slider input{
-  -webkit-appearance:none; appearance:none; position:absolute; inset:0; width:100%; height:56px;
-  background:transparent; border:none; padding:0; margin:0;
+  -webkit-appearance:none; appearance:none;
+  position:absolute; inset:0; width:100%; height:56px; margin:0; padding:0;
+  background:transparent; border:none; z-index:1;
 }
 .md-slider input::-webkit-slider-runnable-track{height:56px; background:transparent}
 .md-slider input::-webkit-slider-thumb{
-  -webkit-appearance:none; width:6px; height:44px; border-radius:3px; background:var(--primary);
-  margin-top:6px; box-shadow:0 0 0 0 var(--surface-container);
+  -webkit-appearance:none; width:4px; height:44px; border-radius:2px;
+  background:var(--primary); margin-top:6px;
+  box-shadow:0 0 0 0 var(--surface);
 }
-.md-slider .bubble{
-  position:absolute; top:-4px; transform:translateX(-50%);
-  background:var(--primary); color:var(--on-primary); font-size:11px; font-weight:600;
-  padding:3px 8px; border-radius:100px; white-space:nowrap; pointer-events:none;
+.md-scale{display:flex; justify-content:space-between; margin:-8px 0 16px; color:var(--on-surface-variant); font-size:11px; line-height:16px}
+.md-slider .bubble{min-width:38px; text-align:center; letter-spacing:0}
+.md-slider .bubble.at-end{transform:translateX(-100%)}
+.md-slider .bubble.at-start{transform:translateX(0)}
+
+/* ============ Swatches ============ */
+.swatches{display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 16px}
+.sw{width:32px;height:32px;border-radius:50%;border:none;padding:0;position:relative}
+.sw.sel::after{content:"";position:absolute;inset:-4px;border:2px solid var(--on-surface);border-radius:50%;opacity:.9}
+
+/* ============ Status / helper ============ */
+.status{
+  display:flex; align-items:center; gap:8px; min-height:20px;
+  font-size:12px; line-height:16px; letter-spacing:.4px;
+  color:var(--on-surface-variant); margin:4px 0 12px;
 }
-.md-slider .scale{display:flex; justify-content:space-between; font-size:11px; color:var(--on-surface-variant); margin-top:-10px}
+.status.err{color:var(--error)}
+.status.ok{color:var(--primary)}
+.spin{animation:sp 900ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.helper{font-size:12px; line-height:16px; letter-spacing:.4px; color:var(--on-surface-variant)}
+.divider{height:1px; background:var(--outline-variant); margin:12px 0}
 
-/* ---------- 色板 ---------- */
-.swatches{display:flex; gap:12px; flex-wrap:wrap; margin:4px 0 6px}
-.sw{width:36px;height:36px;border-radius:50%; border:2px solid transparent; padding:0}
-.sw.sel{border-color:var(--on-surface); box-shadow:inset 0 0 0 3px var(--surface-container)}
+/* ============ List / download items ============ */
+.item{
+  background:var(--surface-container-low); border-radius:12px;
+  padding:14px 16px; margin:0 0 10px;
+}
+.item__title{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.item__meta{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
+.item__ops{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
+.progress{height:4px; border-radius:2px; background:var(--surface-variant); margin-top:12px; overflow:hidden}
+.progress > i{display:block; height:100%; background:var(--primary); width:0; transition:width 300ms var(--ease)}
+.progress.done > i{background:var(--primary)}
+.progress.err > i{background:var(--error)}
 
-/* ---------- 分段按钮 ---------- */
-.seg{display:flex; background:var(--surface-high); border-radius:100px; padding:4px; margin-bottom:12px}
-.seg button{flex:1; border-radius:100px; padding:9px 0; font-size:12.5px; color:var(--on-surface-variant); font-weight:500}
-.seg button.on{background:var(--primary-container); color:var(--on-primary-container)}
+/* ============ Table ============ */
+.table-wrap{background:var(--surface-container); border-radius:12px; overflow:auto; max-height:46vh}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:18px}
+th,td{padding:10px 14px; text-align:left; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis}
+th{
+  position:sticky; top:0; z-index:1;
+  background:var(--surface-container-high); color:var(--on-surface-variant);
+  font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px;
+}
+tbody tr{border-top:1px solid var(--outline-variant)}
+
+/* ============ Field rows ============ */
+.fieldrow{display:flex; gap:8px; margin-bottom:12px; align-items:flex-end}
+.fieldrow .n{flex:0 0 84px}
+.fieldrow .s{flex:1}
+.fieldrow .x{flex:0 0 auto; width:36px; height:36px; border-radius:18px; border:none; background:transparent; color:var(--on-surface-variant)}
+
+/* ============ Details ============ */
+details.adv{margin:0 0 12px}
+details.adv > summary{
+  list-style:none; cursor:pointer; border:1px solid var(--outline-variant);
+  border-radius:12px; padding:14px 16px; color:var(--on-surface-variant);
+  font-size:14px; line-height:20px; font-weight:500;
+}
+details.adv > summary::-webkit-details-marker{display:none}
+details.adv > summary::after{
+  content:""; float:right; width:8px; height:8px; margin-top:5px;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(45deg); transition:transform var(--dur) var(--ease);
+}
+details.adv[open] > summary::after{transform:rotate(-135deg)}
+details.adv > .card{margin-top:12px}
+
+/* ============ Navigation bar ============ */
+.nav{
+  flex:0 0 auto; display:flex; height:80px;
+  background:var(--surface-container); padding-bottom:env(safe-area-inset-bottom);
+}
+.nav__item{
+  flex:1; border:none; background:transparent; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:4px; color:var(--on-surface-variant);
+}
+.nav__ind{
+  width:64px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+  transition:background var(--dur) var(--ease);
+}
+.nav__ind svg{width:24px;height:24px;fill:currentColor}
+.nav__label{font-size:12px; line-height:16px; font-weight:500; letter-spacing:.5px}
+.nav__item.on{color:var(--on-surface)}
+.nav__item.on .nav__ind{background:var(--secondary-container); color:var(--on-secondary-container)}
+
+.empty{color:var(--on-surface-variant); font-size:13px; padding:16px 4px}
+.select{
+  width:100%; height:48px; margin:0 0 16px; padding:0 14px;
+  background:var(--surface-container-highest); color:var(--on-surface);
+  border:none; border-bottom:1px solid var(--outline); border-radius:4px 4px 0 0;
+  font-size:15px; appearance:none;
+}
+/* 兼容旧类名 */
+.dl,.tk{background:var(--surface-container); border-radius:12px; padding:14px 16px; margin:0 0 10px}
+.dl .top{display:flex; gap:10px; align-items:baseline; justify-content:space-between}
+.dl .nm,.tk .nm{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dl .meta,.tk .meta{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
+.dl .ops,.tk .ops{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
+.pb{height:4px; border-radius:2px; background:var(--surface-variant); margin-top:12px; overflow:hidden}
+.pb i{display:block; height:100%; background:var(--primary); width:0; transition:width 300ms var(--ease)}
+.pb.done i{background:var(--primary)}
+.pb.err i{background:var(--error)}
+.hint{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:8px}
 </style>
 </head>
 <body>
-<header><h1>拾页</h1><span class="sub" id="sub">抓取 · 下载 · 任务</span></header>
+
+<header class="topbar">
+  <h1 class="topbar__title">拾页</h1>
+  <span class="topbar__sub" id="sub"></span>
+</header>
 
 <main>
   <!-- ================= 抓取 ================= -->
@@ -146,214 +306,200 @@ details.adv > .card{margin-top:12px}
     </div>
 
     <div class="card">
-      <h2>第一步 · 打开要抓的页面</h2>
-      <label class="f"><span>网页地址</span>
-        <input id="url" placeholder="把网址粘在这里" autocomplete="off" spellcheck="false">
-      </label>
-      <div class="row">
-        <button class="filled" id="pickBtn" style="flex:2">在页面上点选</button>
-        <button class="tonal" id="guessBtn">自动识别</button>
+      <div class="card__title">打开要抓的页面</div>
+      <label class="tf"><input id="url" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">网页地址</span><span class="tf__line"></span></label>
+      <div class="btn-row" style="display:flex;gap:8px">
+        <button class="btn btn--filled" id="pickBtn" style="flex:1">在页面上点选</button>
+        <button class="btn btn--tonal" id="guessBtn">自动识别</button>
       </div>
-      <div class="hint" id="guessHint">新手用「在页面上点选」：打开网页后，手指点一下列表里的任意一条，规则就自动生成了。</div>
+      <div class="helper" id="guessHint" style="margin-top:12px">打开网页后点一下列表里的任意一条，规则就生成好了。</div>
     </div>
 
     <div class="card" id="ruleCard" hidden>
-      <h2>第二步 · 已识别的规则</h2>
-      <div class="hint" id="ruleText"></div>
-      <button class="ghost small" id="showAdv">看看具体抓哪些字段</button>
+      <div class="card__title">已识别的规则</div>
+      <div class="helper" id="ruleText"></div>
+      <button class="btn btn--text" id="showAdv" style="padding:8px 0;margin-top:8px">查看字段</button>
     </div>
 
     <details class="adv" id="advBox">
       <summary>高级设置 · 手动写选择器</summary>
       <div class="card">
-        <h2>列表项</h2>
-        <label class="f"><span>列表项选择器（一行一个）</span>
-          <input id="rowSel" placeholder="li.item" autocomplete="off" spellcheck="false">
-        </label>
-        <div class="row">
-          <label class="f" style="flex:2"><span>下一页选择器（可留空）</span>
-            <input id="nextSel" placeholder="a.next" autocomplete="off" spellcheck="false">
-          </label>
-          <label class="f w60"><span>最多页</span>
-            <input id="maxPages" value="3" inputmode="numeric">
-          </label>
+        <div class="card__title">列表项</div>
+        <label class="tf tf--dense"><input id="rowSel" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">列表项选择器</span><span class="tf__line"></span></label>
+        <div style="display:flex;gap:12px">
+          <label class="tf tf--dense" style="flex:2"><input id="nextSel" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">下一页选择器</span><span class="tf__line"></span></label>
+          <label class="tf tf--dense" style="flex:1"><input id="maxPages" value="3" inputmode="numeric" placeholder=" "><span class="tf__label">最多页</span><span class="tf__line"></span></label>
         </div>
       </div>
-
       <div class="card">
-        <h2>抓哪些字段</h2>
+        <div class="card__title">抓哪些字段</div>
         <div id="fields"></div>
-        <button class="ghost" id="addField">+ 添加一列</button>
+        <button class="btn btn--text" id="addField">添加一列</button>
       </div>
-
       <div class="card">
-        <h2>二级抓取（可选）</h2>
-        <label class="f"><span>详情链接取自哪一列（留空则不做）</span>
-          <select id="detailFrom"><option value="">不做二级抓取</option></select>
-        </label>
+        <div class="card__title">二级抓取</div>
+        <div class="helper" style="margin-bottom:6px">详情链接取自哪一列</div>
+        <select id="detailFrom" class="select"><option value="">不做二级抓取</option></select>
         <div id="detailFields"></div>
-        <button class="ghost" id="addDetailField">+ 添加详情字段</button>
-        <div class="row" style="margin-top:6px">
-          <label class="f w80"><span>最多条</span><input id="detailLimit" value="5" inputmode="numeric"></label>
+        <button class="btn btn--text" id="addDetailField">添加详情字段</button>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <label class="tf tf--dense" style="flex:1"><input id="detailLimit" value="5" inputmode="numeric" placeholder=" "><span class="tf__label">最多条</span><span class="tf__line"></span></label>
         </div>
       </div>
     </details>
 
-    <div class="actions">
-      <button class="filled" id="run">开始抓取</button>
-      <button class="tonal" id="stop" hidden>停止</button>
-      <button class="tonal small" id="saveTask">保存任务</button>
+    <div style="display:flex;gap:8px;margin:4px 0 12px">
+      <button class="btn btn--filled" id="run" style="flex:1">开始抓取</button>
+      <button class="btn btn--tonal" id="stop" hidden>停止</button>
+      <button class="btn btn--tonal" id="saveTask">保存任务</button>
     </div>
     <div class="status" id="status"></div>
 
     <div id="results" hidden>
-      <div class="bar">
-        <b id="count">0 行</b>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span class="t-label-medium" id="count" style="color:var(--on-surface-variant)">0 行</span>
         <span style="flex:1"></span>
-        <button class="ghost small" id="expCsv">CSV</button>
-        <button class="ghost small" id="expJson">JSON</button>
-        <button class="ghost small" id="expXlsx">Excel</button>
-        <button class="ghost small" id="dlLinks">下载链接</button>
+        <button class="btn btn--text btn--s" id="expCsv">CSV</button>
+        <button class="btn btn--text btn--s" id="expJson">JSON</button>
+        <button class="btn btn--text btn--s" id="expXlsx">Excel</button>
+        <button class="btn btn--text btn--s" id="dlLinks">下载链接</button>
       </div>
-      <div class="tw"><table id="tbl"></table></div>
+      <div class="table-wrap"><table id="tbl"></table></div>
     </div>
   </section>
 
   <!-- ================= 下载 ================= -->
   <section class="page" id="page-down">
     <div class="card">
-      <h2>新下载</h2>
-      <label class="f"><span>文件地址（直链）</span>
-        <input id="dlUrl" placeholder="https://example.com/file.zip" autocomplete="off" spellcheck="false">
-      </label>
-      <div class="row">
-        <label class="f" style="flex:2"><span>保存为（留空按地址猜）</span>
-          <input id="dlName" placeholder="file.zip" autocomplete="off" spellcheck="false">
-        </label>
-        <label class="f w60"><span>连接数</span>
-          <select id="dlConns"><option value="4">4</option><option value="8">8</option><option value="1">1</option></select>
-        </label>
-      </div>
-      <button class="filled" id="dlStart" style="width:100%">开始下载</button>
-      <div class="hint">支持分片并发与断点续传；服务器不支持时自动退回单线程。文件保存在 下载/DSH-Go。</div>
-    </div>
-    <div class="card">
-      <h2>YouTube（借终端下载）</h2>
-      <label class="f"><span>视频链接或视频 ID</span>
-        <input id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
-      </label>
-      <div class="hint" style="margin:0 0 6px">字幕</div>
+      <div class="card__title">YouTube（借终端下载）</div>
+      <label class="tf"><input id="ytInput" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">视频链接或 ID</span><span class="tf__line"></span></label>
+      <div class="helper" style="margin:-8px 0 8px">字幕</div>
       <div class="chips" id="ytSubChips"></div>
-      <button class="filled" id="ytBtn" style="width:100%">生成下载命令</button>
+      <button class="btn btn--filled btn--full" id="ytBtn">生成下载命令</button>
       <div id="ytResult"></div>
-      <div class="hint">最高 1080P60；字幕优先中文（zh-CN / zh-Hans），没有中文就嵌英文字幕。点「复制命令」自己粘，或点「打开终端」直接跑（需 Termux 开启 allow-external-apps，否则退回只打开终端）。文件存到 下载/DSH-Go。</div>
+      <div class="helper" style="margin-top:12px">画质在设置里选。命令复制到终端执行，或直接点「打开终端」。</div>
     </div>
 
     <div class="card">
-      <h2>抖音（无水印）</h2>
-      <label class="f"><span>分享链接 / 口令</span>
-        <input id="dyInput" placeholder="复制抖音的分享链接贴这里" autocomplete="off" spellcheck="false">
-      </label>
-      <button class="filled" id="dyBtn" style="width:100%">解析</button>
+      <div class="card__title">抖音（无水印）</div>
+      <label class="tf"><input id="dyInput" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">分享链接或口令</span><span class="tf__line"></span></label>
+      <button class="btn btn--filled btn--full" id="dyBtn">解析</button>
       <div id="dyResult"></div>
     </div>
 
     <div class="card">
-      <h2>B 站视频</h2>
-      <label class="f"><span>视频链接或 BV 号</span>
-        <input id="biliInput" placeholder="https://www.bilibili.com/video/BV..." autocomplete="off" spellcheck="false">
-      </label>
-      <button class="filled" id="biliBtn" style="width:100%">解析</button>
+      <div class="card__title">B 站视频</div>
+      <label class="tf"><input id="biliInput" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">视频链接或 BV 号</span><span class="tf__line"></span></label>
+      <button class="btn btn--filled btn--full" id="biliBtn">解析</button>
       <div id="biliResult"></div>
-      <div class="hint">清晰度按「设置」里选的来，能拿到多高取决于你的账号权限；付费/版权受限的取不到地址。</div>
+      <div class="helper" style="margin-top:12px">清晰度按设置里选的来，能拿到多高取决于账号权限。</div>
     </div>
 
     <div class="card">
-      <h2>嗅探网页里的视频 / 音频</h2>
-      <label class="f"><span>网页地址</span>
-        <input id="sniffUrl" placeholder="打开会播放视频的那个网页" autocomplete="off" spellcheck="false">
-      </label>
-      <button class="filled" id="sniffBtn" style="width:100%">打开网页嗅探</button>
-      <div class="hint">打开后先播一下视频，再点顶部「完成」，页面请求过的地址就都在下面了。m3u8 会自动合并成一个完整文件。</div>
+      <div class="card__title">新下载</div>
+      <label class="tf"><input id="dlUrl" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">文件直链</span><span class="tf__line"></span></label>
+      <div style="display:flex;gap:12px">
+        <label class="tf" style="flex:2"><input id="dlName" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">保存为（可留空）</span><span class="tf__line"></span></label>
+        <label class="tf" style="flex:1"><input id="dlConns" value="4" inputmode="numeric" placeholder=" "><span class="tf__label">连接数</span><span class="tf__line"></span></label>
+      </div>
+      <button class="btn btn--filled btn--full" id="dlStart">开始下载</button>
+      <div class="helper" style="margin-top:12px">支持分片并发与断点续传，文件存到 下载/DSH-Go。</div>
     </div>
+
+    <div class="card">
+      <div class="card__title">嗅探网页媒体</div>
+      <label class="tf"><input id="sniffUrl" placeholder=" " autocomplete="off" spellcheck="false"><span class="tf__label">网页地址</span><span class="tf__line"></span></label>
+      <button class="btn btn--filled btn--full" id="sniffBtn">打开网页嗅探</button>
+      <div class="helper" style="margin-top:12px">先播一下视频，再点顶部「完成」。m3u8 会自动合并。</div>
+    </div>
+
     <div id="sniffList"></div>
     <div class="status" id="dlStatus"></div>
     <div id="dlList"><div class="empty">还没有下载任务。</div></div>
   </section>
 
+  <!-- ================= 任务 ================= -->
+  <section class="page" id="page-tasks">
+    <div class="card__title" style="margin:0 0 10px">已保存的抓取任务</div>
+    <div id="taskList"><div class="empty">还没保存任务。在抓取页配好后点「保存任务」。</div></div>
+  </section>
+
   <!-- ================= 设置 ================= -->
   <section class="page" id="page-set">
     <div class="card">
-      <h2>外观</h2>
+      <div class="card__title">外观</div>
       <div class="seg" id="setMode">
         <button data-m="system">跟随系统</button>
         <button data-m="light">浅色</button>
         <button data-m="dark">深色</button>
       </div>
-      <div class="hint" style="margin:2px 0 10px">主题色</div>
+      <div class="helper" style="margin-bottom:10px">主题色</div>
       <div class="swatches" id="setAccent"></div>
-      <div class="hint" style="margin:14px 0 0">自定义色相</div>
+      <div class="helper" style="margin:4px 0 0">自定义色相</div>
       <div id="hueBox"></div>
     </div>
 
     <div class="card">
-      <h2>B 站画质</h2>
+      <div class="card__title">B 站画质</div>
       <div id="biliBox"></div>
-      <div class="hint">拿不到所选档位时会自动降到账号可用的最高档。</div>
+      <div class="helper">拿不到所选档位时会自动降到账号可用的最高档。</div>
     </div>
 
     <div class="card">
-      <h2>YouTube 画质</h2>
+      <div class="card__title">YouTube 画质</div>
       <div id="ytBox"></div>
-      <div class="hint">YouTube 走终端里的 yt-dlp，这里只影响生成的命令。</div>
+      <div class="helper">只影响生成的 yt-dlp 命令。</div>
     </div>
 
     <div class="card">
-      <h2>YouTube 字幕</h2>
+      <div class="card__title">YouTube 字幕</div>
       <div id="subBox"></div>
     </div>
 
     <div class="card">
-      <h2>下载位置</h2>
-      <div class="hint">所有文件都存到 <b>下载/DSH-Go/</b>，和系统下载目录一致。</div>
+      <div class="card__title">下载位置</div>
+      <div class="helper">所有文件保存到 <b>下载/DSH-Go/</b>，与系统下载目录一致。</div>
     </div>
 
-    <div class="card">
-      <h2>关于</h2>
-      <div style="display:flex;gap:14px;align-items:center">
-        <div style="width:52px;height:52px;border-radius:16px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto">拾</div>
-        <div>
-          <div style="font-size:15px;font-weight:600">拾页 PickPage</div>
-          <div style="font-size:12px;color:var(--on-surface-variant)" id="aboutVer">版本 …</div>
+    <div class="card card--filled">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div style="width:48px;height:48px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto">拾</div>
+        <div style="min-width:0">
+          <div class="t-title-medium">拾页 PickPage</div>
+          <div class="helper" id="aboutVer">版本 …</div>
         </div>
       </div>
-      <div class="hint" style="margin-top:12px">手机上的抓取与下载工具：网页点选抓数据、多线程下载、媒体嗅探、B 站/抖音下载。</div>
-      <label class="f" style="margin:12px 0 8px"><span>仓库地址（填一次，按钮就能直达）</span>
-        <input id="repoInput" placeholder="https://github.com/你的名字/pickpage" autocomplete="off" spellcheck="false">
-      </label>
-      <div class="row">
-        <button class="tonal small" id="btnRepo">GitHub 仓库</button>
-        <button class="tonal small" id="btnIssue">反馈问题</button>
+      <div class="helper" style="margin-top:12px">手机上的抓取与下载工具：网页点选抓数据、多线程下载、媒体嗅探、B 站 / 抖音下载。</div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn btn--outlined btn--s" id="btnRepo">GitHub 仓库</button>
+        <button class="btn btn--outlined btn--s" id="btnIssue">反馈问题</button>
       </div>
-      <div class="hint" id="repoHint" style="margin-top:8px">MIT 许可 · 仅供个人备份自己有权访问的内容</div>
+      <div class="helper" id="repoHint" style="margin-top:12px">MIT 许可 · 仅供备份自己有权访问的内容</div>
     </div>
-  </section>
-
-  <!-- ================= 任务 ================= -->
-  <section class="page" id="page-tasks">
-    <div class="bar"><b>已保存的抓取任务</b></div>
-    <div id="taskList"><div class="empty">还没保存任务。在抓取页配好后点「保存任务」。</div></div>
   </section>
 </main>
 
-<nav>
-  <button data-tab="crawl" class="on"><span class="ic">🔍</span>抓取</button>
-  <button data-tab="down"><span class="ic">⬇</span>下载</button>
-  <button data-tab="tasks"><span class="ic">📋</span>任务</button>
-  <button data-tab="set"><span class="ic">⚙️</span>设置</button>
+<nav class="nav">
+  <button class="nav__item on" data-tab="crawl">
+    <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+    <span class="nav__label">抓取</span>
+  </button>
+  <button class="nav__item" data-tab="down">
+    <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></span>
+    <span class="nav__label">下载</span>
+  </button>
+  <button class="nav__item" data-tab="tasks">
+    <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg></span>
+    <span class="nav__label">任务</span>
+  </button>
+  <button class="nav__item" data-tab="set">
+    <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></span>
+    <span class="nav__label">设置</span>
+  </button>
 </nav>
 
 <script>
+
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var hasBridge = typeof Bridge !== 'undefined';
@@ -847,38 +993,56 @@ details.adv > .card{margin-top:12px}
     var v;
     if (dark) {
       v = {
-        '--primary': H(h, Math.min(80, s * 0.85), 80),
-        '--on-primary': H(h, 70, 16),
-        '--primary-container': H(h, Math.min(70, s), 30),
-        '--on-primary-container': H(h, Math.min(70, s * 0.9), 92),
-        '--secondary-container': H(h, 16, 30),
-        '--on-secondary-container': H(h, 30, 90),
-        '--surface': H(h, 14, 7),
-        '--surface-container': H(h, 12, 11),
-        '--surface-high': H(h, 11, 16),
-        '--on-surface': H(h, 10, 90),
-        '--on-surface-variant': H(h, 10, 76),
-        '--outline': H(h, 8, 58),
-        '--outline-variant': H(h, 9, 28),
-        '--error': '#FFB4AB',
+        '--primary': H(h, Math.min(84, s * 0.85), 80),
+        '--on-primary': H(h, 72, 15),
+        '--primary-container': H(h, Math.min(74, s), 30),
+        '--on-primary-container': H(h, Math.min(72, s * 0.9), 92),
+        '--secondary': H(h, 26, 78),
+        '--on-secondary': H(h, 30, 18),
+        '--secondary-container': H(h, 18, 30),
+        '--on-secondary-container': H(h, 26, 90),
+        '--tertiary': H((h + 60) % 360, 30, 78),
+        '--on-tertiary': H((h + 60) % 360, 34, 18),
+        '--error': '#FFB4AB', '--on-error': '#690005',
+        '--error-container': '#93000A', '--on-error-container': '#FFDAD6',
+        '--background': H(h, 16, 7), '--on-background': H(h, 10, 91),
+        '--surface': H(h, 16, 7), '--on-surface': H(h, 10, 91),
+        '--surface-variant': H(h, 12, 28), '--on-surface-variant': H(h, 10, 74),
+        '--surface-container-lowest': H(h, 18, 5),
+        '--surface-container-low': H(h, 14, 10),
+        '--surface-container': H(h, 13, 12.5),
+        '--surface-container-high': H(h, 12, 16.5),
+        '--surface-container-highest': H(h, 12, 21),
+        '--outline': H(h, 8, 55), '--outline-variant': H(h, 10, 29),
+        '--inverse-surface': H(h, 10, 91), '--inverse-on-surface': H(h, 16, 20),
+        '--inverse-primary': H(h, s, 40),
         '--ok': '#9BD4B4'
       };
     } else {
       v = {
         '--primary': H(h, s, 38),
         '--on-primary': '#FFFFFF',
-        '--primary-container': H(h, Math.min(92, s + 24), 90),
-        '--on-primary-container': H(h, s, 14),
-        '--secondary-container': H(h, 18, 92),
-        '--on-secondary-container': H(h, 20, 14),
-        '--surface': H(h, 28, 98.5),
-        '--surface-container': H(h, 22, 95),
-        '--surface-high': H(h, 20, 91),
-        '--on-surface': H(h, 12, 12),
-        '--on-surface-variant': H(h, 8, 30),
-        '--outline': H(h, 8, 48),
-        '--outline-variant': H(h, 14, 84),
-        '--error': '#BA1A1A',
+        '--primary-container': H(h, Math.min(92, s + 22), 90),
+        '--on-primary-container': H(h, Math.min(80, s), 14),
+        '--secondary': H(h, 16, 38),
+        '--on-secondary': '#FFFFFF',
+        '--secondary-container': H(h, 26, 92),
+        '--on-secondary-container': H(h, 22, 16),
+        '--tertiary': H((h + 60) % 360, 20, 38),
+        '--on-tertiary': '#FFFFFF',
+        '--error': '#BA1A1A', '--on-error': '#FFFFFF',
+        '--error-container': '#FFDAD6', '--on-error-container': '#410002',
+        '--background': H(h, 30, 99), '--on-background': H(h, 16, 11),
+        '--surface': H(h, 30, 99), '--on-surface': H(h, 16, 11),
+        '--surface-variant': H(h, 16, 90), '--on-surface-variant': H(h, 12, 30),
+        '--surface-container-lowest': '#FFFFFF',
+        '--surface-container-low': H(h, 22, 96.5),
+        '--surface-container': H(h, 20, 94),
+        '--surface-container-high': H(h, 18, 91.5),
+        '--surface-container-highest': H(h, 17, 89),
+        '--outline': H(h, 10, 47), '--outline-variant': H(h, 14, 82),
+        '--inverse-surface': H(h, 12, 19), '--inverse-on-surface': H(h, 24, 96),
+        '--inverse-primary': H(h, Math.min(84, s * 0.85), 80),
         '--ok': '#2E6B4F'
       };
     }
@@ -914,12 +1078,12 @@ details.adv > .card{margin-top:12px}
     for (var i = 0; i < n; i++){
       var st = document.createElement('div');
       st.className = 'stop';
-      st.style.left = 'calc(' + (i * 100 / (n - 1)) + '% - 2px)';
+      st.style.left = 'calc(2px + (100% - 4px) * ' + (i / (n - 1)) + ' - 2px)';
       wrap.appendChild(st);
     }
     wrap.appendChild(input);
     var scale = document.createElement('div');
-    scale.className = 'scale';
+    scale.className = 'md-scale';
     scale.innerHTML = '<span>' + labels[0] + '</span><span>' + labels[n - 1] + '</span>';
     box.appendChild(wrap);
     box.appendChild(scale);
@@ -929,8 +1093,9 @@ details.adv > .card{margin-top:12px}
       var pct = n > 1 ? i * 100 / (n - 1) : 0;
       if (!opts.gradient) fill.style.width = pct + '%';
       bubble.textContent = labels[i];
-      var bp = Math.max(7, Math.min(93, pct));
-      bubble.style.left = bp + '%';
+      bubble.style.left = pct + '%';
+      bubble.classList.toggle('at-end', pct > 88);
+      bubble.classList.toggle('at-start', pct < 12);
     }
     input.addEventListener('input', function(){ sync(); opts.onInput(+input.value); });
     sync();
@@ -984,24 +1149,9 @@ details.adv > .card{margin-top:12px}
     var ver = '2.2';
     try { if (hasBridge && Bridge.appVersion) ver = Bridge.appVersion() || ver; } catch (e) {}
     if ($('aboutVer')) $('aboutVer').textContent = '版本 ' + ver + ' · Android 7.0+';
-    var ri = $('repoInput');
-    if (ri) {
-      ri.value = SET.repo || '';
-      ri.onchange = function(){
-        SET.repo = ri.value.trim().replace(/\/$/, '');
-        saveSet();
-        $('repoHint').textContent = SET.repo ? '已保存：' + SET.repo : '还没填仓库地址';
-      };
-      $('repoHint').textContent = SET.repo ? '已保存：' + SET.repo : 'MIT 许可 · 仅供个人备份自己有权访问的内容';
-    }
-    if ($('btnRepo')) $('btnRepo').onclick = function(){
-      if (!SET.repo) { $('repoHint').textContent = '先在上面填仓库地址'; $('repoInput').focus(); return; }
-      openLink(SET.repo);
-    };
-    if ($('btnIssue')) $('btnIssue').onclick = function(){
-      if (!SET.repo) { $('repoHint').textContent = '先在上面填仓库地址'; $('repoInput').focus(); return; }
-      openLink(SET.repo + '/issues/new');
-    };
+    if ($('btnRepo')) $('btnRepo').onclick = function(){ openLink(REPO_URL); };
+    if ($('btnIssue')) $('btnIssue').onclick = function(){ openLink(REPO_URL + '/issues/new'); };
+    if ($('btnShare')) $('btnShare').onclick = function(){ openLink(REPO_URL + '/releases'); };
   }
 
   /* ---------------- 抖音 ---------------- */
@@ -1404,6 +1554,7 @@ details.adv > .card{margin-top:12px}
   renderYtSubChips();
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
 })();
+
 </script>
 </body>
 </html>

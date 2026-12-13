@@ -4,6 +4,18 @@
 
 Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/下载时才访问目标网站）。
 
+<p align="center">
+  <img src="docs/screenshots/crawl-light.png" width="30%" alt="抓取">
+  <img src="docs/screenshots/download.png" width="30%" alt="下载">
+  <img src="docs/screenshots/settings-light.png" width="30%" alt="设置">
+</p>
+<p align="center">
+  <img src="docs/screenshots/crawl-dark.png" width="30%" alt="深色">
+  <img src="docs/screenshots/settings-dark.png" width="30%" alt="深色设置">
+</p>
+
+界面按 Material Design 3 实现：M3 类型标尺、色板令牌（primary / surface-container 系列 / outline 系列）、filled text field、segmented button、filter chip、M3 滑条与 navigation bar。主题色可自定义，默认蓝色。
+
 ## 功能
 
 - **抓取**：填网址直接抓；不会写选择器就「在页面上点选」，手指点一下列表项自动生成规则
