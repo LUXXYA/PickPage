@@ -27,6 +27,10 @@ Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/�
 - **抖音**：贴分享链接，下无水印版本
 - **YouTube**：生成 yt-dlp 命令，可一键交给 Termux 执行（画质 / 字幕在设置里选）
 
+## 下载
+
+**[pickpage-2.4.apk](release/pickpage-2.4.apk)**（61 KB，已签名）
+
 ## 安装
 
 1. 下载 `pickpage-x.y.apk`
