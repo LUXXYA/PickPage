@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拾页</title>
+<style>
+:root{
+  --primary:#6750A4; --on-primary:#FFFFFF;
+  --primary-container:#EADDFF; --on-primary-container:#21005D;
+  --secondary-container:#E8DEF8; --on-secondary-container:#1D192B;
+  --surface:#FEF7FF; --surface-container:#F3EDF7; --surface-high:#ECE6F0;
+  --on-surface:#1D1B20; --on-surface-variant:#49454F; --outline:#79747E; --outline-variant:#CAC4D0;
+  --error:#B3261E; --ok:#2E6B4F;
+  --r-md:16px; --r-sm:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --primary:#D0BCFF; --on-primary:#381E72;
+    --primary-container:#4F378B; --on-primary-container:#EADDFF;
+    --secondary-container:#4A4458; --on-secondary-container:#E8DEF8;
+    --surface:#141218; --surface-container:#211F26; --surface-high:#2B2930;
+    --on-surface:#E6E0E9; --on-surface-variant:#CAC4D0; --outline:#938F99; --outline-variant:#49454F;
+    --error:#F2B8B5; --ok:#9BD4B4;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--surface); color:var(--on-surface);
+  font:15px/1.5 -apple-system,"Noto Sans SC","PingFang SC",Roboto,system-ui,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+header{padding:calc(env(safe-area-inset-top) + 12px) 20px 8px; display:flex; align-items:baseline; gap:10px; flex:0 0 auto}
+header h1{font-size:22px; margin:0; font-weight:600; letter-spacing:.5px}
+header .sub{font-size:12.5px; color:var(--on-surface-variant)}
+main{flex:1 1 auto; overflow-y:auto; padding:4px 16px 16px; -webkit-overflow-scrolling:touch}
+.page{display:none}
+.page.on{display:block}
+.card{background:var(--surface-container); border-radius:var(--r-md); padding:14px 16px; margin:0 0 12px}
+.card h2{font-size:13px; font-weight:600; margin:0 0 10px; color:var(--on-surface-variant); letter-spacing:.3px}
+label.f{display:block; margin-bottom:10px}
+label.f span{display:block; font-size:12px; color:var(--on-surface-variant); margin-bottom:4px}
+input,select{
+  width:100%; font:inherit; font-size:14px; color:var(--on-surface);
+  background:var(--surface-high); border:none; border-bottom:1px solid var(--outline);
+  border-radius:var(--r-sm) var(--r-sm) 2px 2px; padding:10px 12px; outline:none;
+}
+input:focus,select:focus{border-bottom:2px solid var(--primary); padding-bottom:9px}
+input::placeholder{color:var(--on-surface-variant); opacity:.6}
+.row{display:flex; gap:8px}
+.row > *{flex:1}
+.row > .w60{flex:0 0 64px}
+.row > .w80{flex:0 0 84px}
+button{font:inherit; font-weight:600; border:none; border-radius:100px; padding:11px 18px; cursor:pointer; background:transparent; color:var(--primary)}
+button:active{transform:scale(.98)}
+.filled{background:var(--primary); color:var(--on-primary)}
+.tonal{background:var(--secondary-container); color:var(--on-secondary-container)}
+.ghost{background:transparent; color:var(--primary); padding:8px 12px; font-size:13.5px}
+.small{font-size:12.5px; padding:7px 12px}
+.actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:2px 0 12px}
+.actions .filled{flex:1; min-width:140px}
+.chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:6px}
+.chip{flex:0 0 auto; background:var(--surface-container); border:1px solid var(--outline-variant); color:var(--on-surface-variant); border-radius:100px; padding:6px 14px; font-size:12.5px; font-weight:500}
+.chip.sel{background:var(--primary-container); color:var(--on-primary-container); border-color:transparent}
+.status{font-size:12.5px; color:var(--on-surface-variant); min-height:20px; margin:2px 0 10px; display:flex; align-items:center; gap:6px}
+.status.err{color:var(--error)} .status.ok{color:var(--ok)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:0 0 auto}
+.spin{animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fieldrow{display:flex; gap:6px; margin-bottom:8px; align-items:flex-end}
+.fieldrow .n{flex:0 0 84px} .fieldrow .s{flex:1}
+.fieldrow .x{background:transparent;color:var(--on-surface-variant);font-size:16px;line-height:1;padding:10px 6px;flex:0 0 auto}
+.bar{display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+.bar b{font-size:13px; color:var(--on-surface-variant); font-weight:600}
+.tw{background:var(--surface-container); border-radius:var(--r-md); overflow:auto; max-height:46vh}
+table{border-collapse:collapse; width:100%; font-size:13px}
+th,td{padding:9px 12px; text-align:left; white-space:nowrap; max-width:200px; overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid var(--outline-variant)}
+th{position:sticky; top:0; background:var(--surface-high); font-size:11.5px; color:var(--on-surface-variant); font-weight:600; z-index:1}
+tr:last-child td{border-bottom:none}
+nav{
+  flex:0 0 auto; display:flex; background:var(--surface-high);
+  padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);
+}
+nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; font-size:11px; font-weight:500; color:var(--on-surface-variant); border-radius:14px}
+nav button .ic{font-size:18px; line-height:1}
+nav button.on{color:var(--primary); background:var(--primary-container)}
+nav button.on .ic{color:var(--on-primary-container)}
+.dl{background:var(--surface-container); border-radius:var(--r-md); padding:12px 14px; margin-bottom:10px}
+.dl .top{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
+.dl .nm{font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dl .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:2px}
+.dl .ops{display:flex; gap:4px; margin-top:6px}
+.dl .ops button{font-size:12px; padding:6px 10px}
+.pb{height:6px; border-radius:3px; background:var(--surface-high); margin-top:8px; overflow:hidden}
+.pb i{display:block; height:100%; background:var(--primary); width:0; transition:width .3s}
+.pb.done i{background:var(--ok)}
+.pb.err i{background:var(--error)}
+.tk{background:var(--surface-container); border-radius:var(--r-md); padding:12px 14px; margin-bottom:10px}
+.tk .nm{font-size:13.5px; font-weight:600}
+.tk .meta{font-size:11.5px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
+.tk .ops{display:flex; gap:6px; margin-top:8px}
+.tk .ops button{font-size:12px; padding:6px 12px}
+.hint{font-size:11.5px; color:var(--on-surface-variant); margin-top:6px; line-height:1.45}
+.empty{color:var(--on-surface-variant); font-size:13px; padding:14px 2px}
+details.adv{margin:0 0 12px}
+details.adv > summary{
+  list-style:none; cursor:pointer; background:var(--surface-container);
+  border-radius:var(--r-md); padding:13px 16px; font-size:13px; font-weight:600; color:var(--on-surface-variant);
+}
+details.adv > summary::-webkit-details-marker{display:none}
+details.adv > summary::after{content:"＋"; float:right; color:var(--primary)}
+details.adv[open] > summary::after{content:"－"}
+details.adv > .card{margin-top:12px}
+details.adv > .card:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<header><h1>拾页</h1><span class="sub" id="sub">抓取 · 下载 · 任务</span></header>
+
+<main>
+  <!-- ================= 抓取 ================= -->
+  <section class="page on" id="page-crawl">
+    <div class="chips">
+      <button class="chip" data-tpl="books">豆瓣图书</button>
+      <button class="chip" data-tpl="hn">Hacker News</button>
+      <button class="chip" data-tpl="news">新闻标题</button>
+    </div>
+
+    <div class="card">
+      <h2>第一步 · 打开要抓的页面</h2>
+      <label class="f"><span>网页地址</span>
+        <input id="url" placeholder="把网址粘在这里" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row">
+        <button class="filled" id="pickBtn" style="flex:2">在页面上点选</button>
+        <button class="tonal" id="guessBtn">自动识别</button>
+      </div>
+      <div class="hint" id="guessHint">新手用「在页面上点选」：打开网页后，手指点一下列表里的任意一条，规则就自动生成了。</div>
+    </div>
+
+    <div class="card" id="ruleCard" hidden>
+      <h2>第二步 · 已识别的规则</h2>
+      <div class="hint" id="ruleText"></div>
+      <button class="ghost small" id="showAdv">看看具体抓哪些字段</button>
+    </div>
+
+    <details class="adv" id="advBox">
+      <summary>高级设置 · 手动写选择器</summary>
+      <div class="card">
+        <h2>列表项</h2>
+        <label class="f"><span>列表项选择器（一行一个）</span>
+          <input id="rowSel" placeholder="li.item" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="row">
+          <label class="f" style="flex:2"><span>下一页选择器（可留空）</span>
+            <input id="nextSel" placeholder="a.next" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="f w60"><span>最多页</span>
+            <input id="maxPages" value="3" inputmode="numeric">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>抓哪些字段</h2>
+        <div id="fields"></div>
+        <button class="ghost" id="addField">+ 添加一列</button>
+      </div>
+
+      <div class="card">
+        <h2>二级抓取（可选）</h2>
+        <label class="f"><span>详情链接取自哪一列（留空则不做）</span>
+          <select id="detailFrom"><option value="">不做二级抓取</option></select>
+        </label>
+        <div id="detailFields"></div>
+        <button class="ghost" id="addDetailField">+ 添加详情字段</button>
+        <div class="row" style="margin-top:6px">
+          <label class="f w80"><span>最多条</span><input id="detailLimit" value="5" inputmode="numeric"></label>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="filled" id="run">开始抓取</button>
+      <button class="tonal" id="stop" hidden>停止</button>
+      <button class="tonal small" id="saveTask">保存任务</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div id="results" hidden>
+      <div class="bar">
+        <b id="count">0 行</b>
+        <span style="flex:1"></span>
+        <button class="ghost small" id="expCsv">CSV</button>
+        <button class="ghost small" id="expJson">JSON</button>
+        <button class="ghost small" id="expXlsx">Excel</button>
+        <button class="ghost small" id="dlLinks">下载链接</button>
+      </div>
+      <div class="tw"><table id="tbl"></table></div>
+    </div>
+  </section>
+
+  <!-- ================= 下载 ================= -->
+  <section class="page" id="page-down">
+    <div class="card">
+      <h2>新下载</h2>
+      <label class="f"><span>文件地址（直链）</span>
+        <input id="dlUrl" placeholder="https://example.com/file.zip" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row">
+        <label class="f" style="flex:2"><span>保存为（留空按地址猜）</span>
+          <input id="dlName" placeholder="file.zip" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="f w60"><span>连接数</span>
+          <select id="dlConns"><option value="4">4</option><option value="8">8</option><option value="1">1</option></select>
+        </label>
+      </div>
+      <button class="filled" id="dlStart" style="width:100%">开始下载</button>
+      <div class="hint">支持分片并发与断点续传；服务器不支持时自动退回单线程。文件保存在 下载/DSH-Go。</div>
+    </div>
+    <div class="card">
+      <h2>YouTube（借终端下载）</h2>
+      <label class="f"><span>视频链接或视频 ID</span>
+        <input id="ytInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+      </label>
+      <button class="filled" id="ytBtn" style="width:100%">生成下载命令</button>
+      <div id="ytResult"></div>
+      <div class="hint">最高 1080P60；字幕优先中文（zh-CN / zh-Hans），没有中文就嵌英文字幕。点「复制命令」自己粘，或点「打开终端」直接跑（需 Termux 开启 allow-external-apps，否则退回只打开终端）。文件存到 下载/DSH-Go。</div>
+    </div>
+
+    <div class="card">
+      <h2>抖音（无水印）</h2>
+      <label class="f"><span>分享链接 / 口令</span>
+        <input id="dyInput" placeholder="复制抖音的分享链接贴这里" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="filled" id="dyBtn" style="width:100%">解析</button>
+      <div id="dyResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>B 站视频</h2>
+      <label class="f"><span>视频链接或 BV 号</span>
+        <input id="biliInput" placeholder="https://www.bilibili.com/video/BV..." autocomplete="off" spellcheck="false">
+      </label>
+      <button class="filled" id="biliBtn" style="width:100%">解析</button>
+      <div id="biliResult"></div>
+      <div class="hint">清晰度按「设置」里选的来，能拿到多高取决于你的账号权限；付费/版权受限的取不到地址。</div>
+    </div>
+
+    <div class="card">
+      <h2>嗅探网页里的视频 / 音频</h2>
+      <label class="f"><span>网页地址</span>
+        <input id="sniffUrl" placeholder="打开会播放视频的那个网页" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="filled" id="sniffBtn" style="width:100%">打开网页嗅探</button>
+      <div class="hint">打开后先播一下视频，再点顶部「完成」，页面请求过的地址就都在下面了。m3u8 会自动合并成一个完整文件。</div>
+    </div>
+    <div id="sniffList"></div>
+    <div class="status" id="dlStatus"></div>
+    <div id="dlList"><div class="empty">还没有下载任务。</div></div>
+  </section>
+
+  <!-- ================= 设置 ================= -->
+  <section class="page" id="page-set">
+    <div class="card">
+      <h2>B 站画质</h2>
+      <div class="chips" id="setBili"></div>
+      <div class="hint">取不到所选清晰度时会自动降到可用的最高档。</div>
+    </div>
+    <div class="card">
+      <h2>YouTube 画质</h2>
+      <div class="chips" id="setYt"></div>
+      <div class="hint">YouTube 走终端里的 yt-dlp，这里只影响生成的命令。</div>
+    </div>
+    <div class="card">
+      <h2>YouTube 字幕</h2>
+      <div class="chips" id="setSub"></div>
+    </div>
+    <div class="card">
+      <h2>下载位置</h2>
+      <div class="hint">所有文件都存到 <b>下载/DSH-Go/</b>，和系统下载目录一致。</div>
+    </div>
+    <div class="card">
+      <h2>关于</h2>
+      <div class="hint" id="aboutText">拾页 2.0 · 本地抓取与下载工具</div>
+    </div>
+  </section>
+
+  <!-- ================= 任务 ================= -->
+  <section class="page" id="page-tasks">
+    <div class="bar"><b>已保存的抓取任务</b></div>
+    <div id="taskList"><div class="empty">还没保存任务。在抓取页配好后点「保存任务」。</div></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="crawl" class="on"><span class="ic">🔍</span>抓取</button>
+  <button data-tab="down"><span class="ic">⬇</span>下载</button>
+  <button data-tab="tasks"><span class="ic">📋</span>任务</button>
+  <button data-tab="set"><span class="ic">⚙️</span>设置</button>
+</nav>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var hasBridge = typeof Bridge !== 'undefined';
+  var fieldsBox = $('fields'), detailBox = $('detailFields'), statusEl = $('status');
+  var rows = [], running = false, stopped = false, fetchSeq = 0, pending = {};
+
+  /* ---------------- 通用 ---------------- */
+  function setStatus(el, text, kind, spin){
+    el.className = 'status' + (kind ? ' ' + kind : '');
+    el.innerHTML = (spin ? '<span class="dot spin"></span>' : '') + '<span></span>';
+    el.lastChild.textContent = text;
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmt(b){ if (b < 0) return '?'; if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(0) + ' KB'; if (b < 1073741824) return (b/1048576).toFixed(1) + ' MB'; return (b/1073741824).toFixed(2) + ' GB'; }
+  function fmtSpeed(b){ return b > 0 ? fmt(b) + '/s' : ''; }
+  function absUrl(href, base){ try { return new URL(href, base).href; } catch (e) { return null; } }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ---------------- 导航 ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.toggle('on', p.id === 'page-' + b.dataset.tab); });
+      $('sub').textContent = { crawl:'抓取 · 下载 · 设置', down:'分片下载 · 断点续传', tasks:'保存的抓取任务', set:'画质与偏好' }[b.dataset.tab] || '';
+      if (b.dataset.tab === 'down') pollDownloads(true);
+      if (b.dataset.tab === 'tasks') renderTasks();
+    };
+  });
+
+  /* ---------------- 字段行 ---------------- */
+  function addField(box, name, sel){
+    var d = document.createElement('div');
+    d.className = 'fieldrow';
+    d.innerHTML =
+      '<label class="f n"><span>列名</span><input class="fn" placeholder="标题"></label>' +
+      '<label class="f s"><span>选择器（可写 a@href）</span><input class="fs" placeholder="h3 > a"></label>' +
+      '<button class="x" title="删除">✕</button>';
+    d.querySelector('.fn').value = name || '';
+    d.querySelector('.fs').value = sel || '';
+    d.querySelector('.x').onclick = function(){ d.remove(); };
+    box.appendChild(d);
+    return d;
+  }
+  function readFields(box){
+    var out = [];
+    Array.prototype.forEach.call(box.querySelectorAll('.fieldrow'), function(d){
+      var name = d.querySelector('.fn').value.trim();
+      var sel = d.querySelector('.fs').value.trim();
+      if (!sel) return;
+      var attr = '';
+      var m = sel.match(/@([\w-]+)$/);
+      if (m) { attr = m[1]; sel = sel.slice(0, sel.length - m[0].length).trim(); }
+      out.push({ name: name || ('列' + (out.length + 1)), sel: sel, attr: attr });
+    });
+    return out;
+  }
+  $('addField').onclick = function(){ addField(fieldsBox, '', ''); lastInput(); };
+  $('addDetailField').onclick = function(){ addField(detailBox, '', ''); lastInput(); };
+
+  /* ---------------- 网络 ---------------- */
+  function fetchPage(url){
+    return new Promise(function(resolve, reject){
+      var id = ++fetchSeq;
+      pending[id] = { resolve: resolve, reject: reject };
+      try { Bridge.fetch(id, url, ''); }
+      catch (e) { delete pending[id]; reject(e); }
+      setTimeout(function(){
+        if (pending[id]) { delete pending[id]; reject(new Error('超时')); }
+      }, 30000);
+    });
+  }
+  window.__fetchDone = function(id, ok, err){
+    var p = pending[id];
+    if (!p) return;
+    delete pending[id];
+    if (!ok) { p.reject(new Error(err || '抓取失败')); return; }
+    var body = '';
+    try { body = Bridge.take(id) || ''; } catch (e) {}
+    p.resolve(String(body).replace(/^\uFEFF/, ''));
+  };
+
+  /* ---------------- 抓取 ---------------- */
+  function extract(doc, fields, baseUrl, scope){
+    var out = [];
+    Array.prototype.forEach.call(doc.querySelectorAll(scope.rowSel), function(box){
+      var row = {};
+      var any = false;
+      fields.forEach(function(f){
+        var el = null;
+        try { el = (box.matches(f.sel) ? box : null) || box.querySelector(f.sel); } catch (e) {}
+        var val = '';
+        if (el) {
+          if (f.attr) {
+            val = el.getAttribute(f.attr) || '';
+            if (val && /^(href|src|data-src|poster)$/i.test(f.attr) && !/^[a-z][a-z0-9+.-]*:/i.test(val)) {
+              val = absUrl(val, baseUrl) || val;
+            }
+          } else {
+            val = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          }
+        }
+        if (val) any = true;
+        row[f.name] = val;
+      });
+      if (any) out.push(row);
+    });
+    return out;
+  }
+
+  async function run(){
+    if (running) return;
+    var url = $('url').value.trim();
+    if (!/^https?:\/\//i.test(url)) { setStatus(statusEl, '网址要以 http:// 或 https:// 开头', 'err'); return; }
+    var fields = readFields(fieldsBox);
+    var rowSel = $('rowSel').value.trim();
+    if (!rowSel || !fields.length) {
+      setStatus(statusEl, '正在识别页面结构…', '', true);
+      var auto = null;
+      try { auto = await autoDetect(url); }
+      catch (e) { setStatus(statusEl, '读取失败：' + e.message, 'err'); return; }
+      if (!auto) { setStatus(statusEl, '没认出列表结构，试试「在页面上点选」', 'err'); return; }
+      applyRule(auto);
+      rowSel = auto.rowSel;
+      fields = readFields(fieldsBox);
+    }
+    var maxPages = Math.max(1, Math.min(20, parseInt($('maxPages').value, 10) || 1));
+    var detailFrom = $('detailFrom').value;
+    var detailFields = detailFrom ? readFields(detailBox) : [];
+    var detailLimit = Math.max(1, Math.min(50, parseInt($('detailLimit').value, 10) || 5));
+
+    running = true; stopped = false; rows = [];
+    $('run').hidden = true; $('stop').hidden = false;
+    $('results').hidden = true;
+    lastInput();
+
+    var seen = Object.create(null);
+    var page = url;
+
+    for (var i = 0; i < maxPages && page && !stopped; i++){
+      setStatus(statusEl, '第 ' + (i + 1) + ' 页：' + page.replace(/^https?:\/\//, ''), '', true);
+      var html;
+      try { html = await fetchPage(page); }
+      catch (e) { setStatus(statusEl, '第 ' + (i + 1) + ' 页失败：' + e.message, 'err'); break; }
+
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var got;
+      try { got = extract(doc, fields, page, { rowSel: rowSel }); }
+      catch (e) { setStatus(statusEl, '选择器写错了：' + e.message, 'err'); break; }
+
+      var added = 0;
+      got.forEach(function(r){
+        var key = JSON.stringify(Object.keys(r).map(function(k){ return r[k]; }));
+        if (seen[key]) return;
+        seen[key] = 1; rows.push(r); added++;
+      });
+
+      setStatus(statusEl, '第 ' + (i + 1) + ' 页 +' + added + ' 行，共 ' + rows.length + ' 行', '', true);
+
+      var nx = $('nextSel').value.trim();
+      var nextHref = '';
+      if (nx) {
+        var a = doc.querySelector(nx);
+        if (a) nextHref = a.getAttribute('href') || a.getAttribute('data-href') || '';
+      }
+      page = nextHref ? absUrl(nextHref, page) : null;
+      if (page && !stopped) await sleep(600);
+    }
+
+    /* 二级抓取 */
+    if (detailFrom && detailFields.length && rows.length && !stopped) {
+      var n = Math.min(detailLimit, rows.length);
+      for (var k = 0; k < n && !stopped; k++){
+        var link = rows[k][detailFrom];
+        if (!link) continue;
+        setStatus(statusEl, '详情 ' + (k + 1) + '/' + n + '：' + link.replace(/^https?:\/\//, '').slice(0, 40), '', true);
+        try {
+          var dh = await fetchPage(link);
+          var ddoc = new DOMParser().parseFromString(dh, 'text/html');
+          detailFields.forEach(function(f){
+            var el = null;
+            try { el = ddoc.querySelector(f.sel); } catch (e) {}
+            var val = '';
+            if (el) {
+              if (f.attr) {
+                val = el.getAttribute(f.attr) || '';
+                if (val && /^(href|src)$/i.test(f.attr) && !/^[a-z][a-z0-9+.-]*:/i.test(val)) val = absUrl(val, link) || val;
+              } else {
+                val = (el.textContent || '').replace(/\s+/g, ' ').trim();
+              }
+            }
+            if (!(f.name in rows[k])) rows[k][f.name] = val;
+            else if (val) rows[k]['详情-' + f.name] = val;
+          });
+        } catch (e) {
+          rows[k]['详情错误'] = e.message;
+        }
+        await sleep(500);
+      }
+    }
+
+    running = false;
+    $('run').hidden = false; $('stop').hidden = true;
+    render();
+    if (rows.length) setStatus(statusEl, '完成：' + rows.length + ' 行', 'ok');
+    else if (statusEl.className.indexOf('err') < 0) setStatus(statusEl, '没抓到内容，检查选择器', 'err');
+  }
+  $('run').onclick = run;
+  $('stop').onclick = function(){ stopped = true; setStatus(statusEl, '停止中…', '', false); };
+
+  /* ---------------- 渲染表格 ---------------- */
+  function render(){
+    var tbl = $('tbl');
+    if (!rows.length) { $('results').hidden = true; tbl.innerHTML = ''; return; }
+    var cols = Object.keys(rows[0]);
+    var h = '<thead><tr>' + cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.slice(0, 400).forEach(function(r){
+      h += '<tr>' + cols.map(function(c){ return '<td>' + esc(r[c] || '') + '</td>'; }).join('') + '</tr>';
+    });
+    tbl.innerHTML = h + '</tbody>';
+    $('count').textContent = rows.length + ' 行' + (rows.length > 400 ? '（预览前 400）' : '');
+    $('results').hidden = false;
+  }
+
+  /* ---------------- 猜选择器 ---------------- */
+  function sig(el){
+    var cls = (el.className && typeof el.className === 'string') ? el.className.trim().split(/\s+/).filter(function(c){ return c && c.indexOf('ng-') !== 0; }).sort().join('.') : '';
+    return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
+  }
+  function textLen(el){ return (el.textContent || '').trim().length; }
+  function guessFields(box){
+    var out = [];
+    var anchors = box.querySelectorAll('a');
+    var a = null;
+    for (var i = 0; i < anchors.length; i++){
+      if (textLen(anchors[i]) > 0 && textLen(anchors[i]) < 120) { a = anchors[i]; break; }
+    }
+    if (!a && anchors.length) a = anchors[0];
+    if (a) {
+      var p = a.parentElement;
+      var aSel = 'a';
+      if (p && p !== box && textLen(a) > 0) {
+        var ps = sig(p);
+        if (ps && ps !== 'a') aSel = ps + ' > a';
+      }
+      if (textLen(a) > 0) out.push({ name: '标题', sel: aSel, attr: '' });
+      if (a.getAttribute('href')) out.push({ name: '链接', sel: aSel, attr: 'href' });
+    }
+    var seenSig = {};
+    var titleText = a ? (a.textContent || '').trim() : '';
+    Array.prototype.forEach.call(box.querySelectorAll('*'), function(el){
+      if (out.length >= 4) return;
+      if (el.children.length > 2) return;
+      var t = textLen(el);
+      if (t < 1 || t > 80) return;
+      if (titleText && (el.textContent || '').trim() === titleText) return;
+      var s = sig(el);
+      if (seenSig[s] || s === 'a') return;
+      seenSig[s] = 1;
+      var name = el.className && typeof el.className === 'string'
+        ? el.className.trim().split(/\s+/)[0]
+        : el.tagName.toLowerCase();
+      out.push({ name: name.slice(0, 8), sel: s.indexOf('.') > 0 ? s : el.tagName.toLowerCase(), attr: '' });
+    });
+    return out.slice(0, 4);
+  }
+  function analyze(doc){
+    var counts = {}, samples = {};
+    var all = doc.body ? doc.body.querySelectorAll('*') : [];
+    Array.prototype.forEach.call(all, function(el){
+      var s = sig(el);
+      if (s === 'script' || s === 'style') return;
+      counts[s] = (counts[s] || 0) + 1;
+      if (!samples[s] && textLen(el) > 2) samples[s] = el;
+    });
+    var cands = [];
+    Object.keys(counts).forEach(function(s){
+      var n = counts[s];
+      if (n < 2 || n > 300) return;
+      var box = samples[s];
+      if (!box) return;
+      var fs = guessFields(box);
+      if (!fs.length) return;
+      cands.push({ rowSel: s, fields: fs, n: n, score: fs.length * 10 + Math.min(n, 40) });
+    });
+    cands.sort(function(a, b){ return b.score - a.score; });
+    return cands.slice(0, 3);
+  }
+
+  function applyRule(c){
+    $('rowSel').value = c.rowSel;
+    fieldsBox.innerHTML = '';
+    c.fields.forEach(function(f){ addField(fieldsBox, f.name, f.attr ? f.sel + '@' + f.attr : f.sel); });
+    fillDetailFrom();
+    $('ruleCard').hidden = false;
+    $('ruleText').textContent = '列表项 ' + c.rowSel + ' · ' + c.fields.length + ' 个字段：' +
+      c.fields.map(function(f){ return f.name; }).join('、');
+    $('advBox').open = false;
+    lastInput();
+  }
+
+  async function autoDetect(url){
+    var html = await fetchPage(url);
+    var cands = analyze(new DOMParser().parseFromString(html, 'text/html'));
+    return cands.length ? cands[0] : null;
+  }
+
+  async function guess(){
+    var url = $('url').value.trim();
+    if (!/^https?:\/\//i.test(url)) { setStatus(statusEl, '先填网址再猜', 'err'); return; }
+    $('guessBtn').disabled = true;
+    setStatus(statusEl, '读页面…', '', true);
+    var cands;
+    try { cands = analyze(new DOMParser().parseFromString(await fetchPage(url), 'text/html')); }
+    catch (e) { setStatus(statusEl, '读取失败：' + e.message, 'err'); $('guessBtn').disabled = false; return; }
+    $('guessBtn').disabled = false;
+    if (!cands.length) { setStatus(statusEl, '没找到明显的列表结构，试试「在页面上点选」', 'err'); return; }
+
+    var box = $('guessHint');
+    box.innerHTML = '';
+    cands.forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.style.margin = '6px 6px 0 0';
+      b.textContent = '候选' + (i + 1) + '（' + c.n + ' 条）';
+      b.onclick = function(){
+        applyRule(c);
+        Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(x){ x.classList.toggle('sel', x === b); });
+        setStatus(statusEl, '已套用候选 ' + (i + 1) + '，点「开始抓取」', 'ok');
+      };
+      box.appendChild(b);
+    });
+    setStatus(statusEl, '找到 ' + cands.length + ' 组结构，点一个套用', 'ok');
+  }
+  $('guessBtn').onclick = guess;
+
+  $('showAdv').onclick = function(){
+    $('advBox').open = true;
+    $('advBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /* 网页点选 */
+  $('pickBtn').onclick = function(){
+    var url = $('url').value.trim();
+    if (!/^https?:\/\//i.test(url)) { setStatus(statusEl, '先把网址填上，再点选', 'err'); return; }
+    if (!hasBridge || typeof Bridge.openPicker !== 'function') {
+      setStatus(statusEl, '当前环境不支持点选，改用「自动识别」', 'err');
+      return;
+    }
+    lastInput();
+    setStatus(statusEl, '打开网页中…', '', true);
+    Bridge.openPicker(url);
+  };
+  window.__picked = function(json){
+    var c = null;
+    try { c = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) {}
+    if (!c || !c.rowSel) { setStatus(statusEl, '没选中内容，再点一次试试', 'err'); return; }
+    if (!c.fields || !c.fields.length) c.fields = [{ name: '内容', sel: '*', attr: '' }];
+    applyRule(c);
+    setStatus(statusEl, '已点选：' + c.fields.length + ' 个字段，点「开始抓取」', 'ok');
+  };
+
+  /* 从点选页返回 */
+  window.__pickCancelled = function(){
+    setStatus(statusEl, '已取消点选', '', false);
+  };
+
+  /* ---------------- 导出 ---------------- */
+  function cols(){ return rows.length ? Object.keys(rows[0]) : []; }
+  function stamp(){ return new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'); }
+  function report(res, what){
+    if (res && res.indexOf('OK') === 0) setStatus(statusEl, '已导出 ' + what + '：' + res.slice(3), 'ok');
+    else setStatus(statusEl, '导出失败：' + res, 'err');
+  }
+  $('expCsv').onclick = function(){
+    if (!rows.length) return;
+    var c = cols();
+    var lines = [c.map(csvCell).join(',')];
+    rows.forEach(function(r){ lines.push(c.map(function(k){ return csvCell(r[k] || ''); }).join(',')); });
+    report(Bridge.saveFile('pickpage-' + stamp() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv'), 'CSV');
+  };
+  $('expJson').onclick = function(){
+    if (!rows.length) return;
+    var json = JSON.stringify({ url: $('url').value, exportedAt: new Date().toISOString(), count: rows.length, rows: rows }, null, 2);
+    report(Bridge.saveFile('pickpage-' + stamp() + '.json', json, 'application/json'), 'JSON');
+  };
+  $('expXlsx').onclick = function(){
+    if (!rows.length) return;
+    var c = cols();
+    var body = rows.map(function(r){ return c.map(function(k){ return r[k] || ''; }); });
+    report(Bridge.saveXlsx('pickpage-' + stamp() + '.xlsx', JSON.stringify(c), JSON.stringify(body)), 'Excel');
+  };
+  function csvCell(s){
+    s = String(s);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  /* 把结果里的链接批量加入下载 */
+  $('dlLinks').onclick = function(){
+    if (!rows.length) return;
+    var urls = [];
+    rows.forEach(function(r){
+      Object.keys(r).forEach(function(k){
+        var v = r[k];
+        if (/^https?:\/\/\S+$/.test(v) && urls.indexOf(v) < 0) urls.push(v);
+      });
+    });
+    urls = urls.slice(0, 30);
+    if (!urls.length) { setStatus(statusEl, '结果里没有链接列', 'err'); return; }
+    var n = 0;
+    urls.forEach(function(u){
+      var name = u.split('/').pop().split('?')[0] || 'file';
+      var id = Bridge.dlStart(u, decodeURIComponent(name), parseInt($('dlConns').value, 10) || 4);
+      if (id && id.indexOf('ERR') !== 0) n++;
+    });
+    setStatus(statusEl, '已加入 ' + n + ' 个下载任务，去「下载」查看', 'ok');
+    pollDownloads(true);
+  };
+
+  /* ---------------- 下载 ---------------- */
+  var dlTimer = null, lastList = null;
+  function pollDownloads(force){
+    if (!hasBridge) return;
+    if (force && dlTimer) { clearInterval(dlTimer); dlTimer = null; }
+    var list;
+    try { list = JSON.parse(Bridge.dlList()); } catch (e) { return; }
+    renderDownloads(list);
+    var active = list.some(function(t){ return t.status === 'downloading'; });
+    if (active && !dlTimer) {
+      dlTimer = setInterval(function(){ pollDownloads(false); }, 800);
+    } else if (!active && dlTimer) {
+      clearInterval(dlTimer); dlTimer = null;
+    }
+  }
+  function renderDownloads(list){
+    var box = $('dlList');
+    lastList = list;
+    if (!list.length) { box.innerHTML = '<div class="empty">还没有下载任务。</div>'; return; }
+    box.innerHTML = '';
+    list.forEach(function(t){
+      var d = document.createElement('div');
+      d.className = 'dl';
+      var pct = typeof t.pct === 'number' ? t.pct : (t.total > 0 ? Math.min(100, Math.round(t.done * 100 / t.total)) : 0);
+      var st = { downloading: '下载中', paused: '已暂停', done: '已完成', error: '失败', cancelled: '已取消' }[t.status] || t.status;
+      var meta = st;
+      if (t.kind === 'hls') meta += ' · 分片 ' + (t.segs || '0/0') + ' · 合并中';
+      else if (t.status === 'downloading') meta += ' · ' + fmt(t.done) + (t.total > 0 ? ' / ' + fmt(t.total) : '') + (t.bps > 0 ? ' · ' + fmtSpeed(t.bps) : '');
+      if (t.status === 'done') meta = '已完成 · ' + fmt(t.total) + ' · ' + t.path;
+      if (t.status === 'error') meta = '失败：' + t.error;
+      d.innerHTML =
+        '<div class="top"><span class="nm">' + esc(t.name) + '</span></div>' +
+        '<div class="meta">' + esc(meta) + '</div>' +
+        '<div class="pb ' + (t.status === 'done' ? 'done' : t.status === 'error' ? 'err' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="ops"></div>';
+      var ops = d.querySelector('.ops');
+      function add(label, fn){
+        var b = document.createElement('button');
+        b.className = 'ghost small';
+        b.textContent = label;
+        b.onclick = fn;
+        ops.appendChild(b);
+      }
+      if (t.status === 'downloading') add('暂停', function(){ Bridge.dlPause(t.id); setTimeout(function(){ pollDownloads(true); }, 200); });
+      if (t.status === 'paused' || t.status === 'error') add('继续', function(){ Bridge.dlResume(t.id); setTimeout(function(){ pollDownloads(true); }, 200); });
+      if (t.status !== 'done') add('取消', function(){ Bridge.dlCancel(t.id); setTimeout(function(){ pollDownloads(true); }, 200); });
+      box.appendChild(d);
+    });
+  }
+  /* ---------------- 设置 ---------------- */
+  var DEF_SET = { biliQn: 80, ytQ: '1080p60', sub: 'zh-en' };
+  var SET = (function(){
+    try {
+      var o = JSON.parse(localStorage.getItem('pp_set') || 'null');
+      if (o) return { biliQn: o.biliQn || 80, ytQ: o.ytQ || '1080p60', sub: o.sub || 'zh-en' };
+    } catch (e) {}
+    return { biliQn: 80, ytQ: '1080p60', sub: 'zh-en' };
+  })();
+  function saveSet(){ try { localStorage.setItem('pp_set', JSON.stringify(SET)); } catch (e) {} }
+
+  var BILI_Q = [[80,'1080P'],[64,'720P'],[32,'480P'],[16,'360P']];
+  var YT_Q = [['1080p60','1080P60'],['1080p','1080P'],['720p60','720P60'],['720p','720P'],['480p','480P']];
+  var SUB_Q = [['zh-en','中文优先·英文兜底'],['zh','只要中文'],['none','不要字幕']];
+
+  function chips(box, list, cur, onPick){
+    box.innerHTML = '';
+    list.forEach(function(item){
+      var v = item[0], label = item[1];
+      var b = document.createElement('button');
+      b.className = 'chip' + (String(v) === String(cur) ? ' sel' : '');
+      b.textContent = label;
+      b.onclick = function(){ onPick(v); };
+      box.appendChild(b);
+    });
+  }
+  function renderSettings(){
+    chips($('setBili'), BILI_Q, SET.biliQn, function(v){ SET.biliQn = v; saveSet(); renderSettings(); });
+    chips($('setYt'), YT_Q, SET.ytQ, function(v){ SET.ytQ = v; saveSet(); renderSettings(); });
+    chips($('setSub'), SUB_Q, SET.sub, function(v){ SET.sub = v; saveSet(); renderSettings(); });
+    $('aboutText').textContent = '拾页 2.0 · 本地抓取与下载工具 · 文件存到 下载/DSH-Go';
+  }
+
+  /* ---------------- 抖音 ---------------- */
+  var dySeq = 0, dyPend = {};
+  window.__douyinDone = function(id, jsonStr){
+    var p = dyPend[id];
+    if (!p) return;
+    delete dyPend[id];
+    var r = null;
+    try { r = JSON.parse(jsonStr); } catch (e) {}
+    if (!r) { p.reject(new Error('返回格式错误')); return; }
+    if (r.ok) p.resolve(r); else p.reject(new Error(r.error || '解析失败'));
+  };
+  function dyResolve(input){
+    return new Promise(function(resolve, reject){
+      if (!hasBridge || typeof Bridge.douyinResolve !== 'function') { reject(new Error('当前环境不支持')); return; }
+      var id = ++dySeq;
+      dyPend[id] = { resolve: resolve, reject: reject };
+      try { Bridge.douyinResolve(id, input); } catch (e) { delete dyPend[id]; reject(e); return; }
+      setTimeout(function(){ if (dyPend[id]) { delete dyPend[id]; reject(new Error('解析超时')); } }, 25000);
+    });
+  }
+  $('dyBtn').onclick = async function(){
+    var v = $('dyInput').value.trim();
+    if (!v) { setStatus($('dlStatus'), '先粘一个抖音链接', 'err'); return; }
+    $('dyBtn').disabled = true;
+    setStatus($('dlStatus'), '解析中…', '', true);
+    var r;
+    try { r = await dyResolve(v); }
+    catch (e) { setStatus($('dlStatus'), '解析失败：' + e.message, 'err'); $('dyBtn').disabled = false; return; }
+    $('dyBtn').disabled = false;
+    setStatus($('dlStatus'), '解析成功', 'ok');
+    var box = $('dyResult');
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'dl';
+    d.style.marginTop = '10px';
+    d.innerHTML = '<div class="top"><span class="nm">' + esc(r.title || '抖音视频') + '</span></div>' +
+      '<div class="meta">无水印' + (r.size > 0 ? ' · ' + fmt(r.size) : '') + '</div><div class="ops"></div>';
+    var b = document.createElement('button');
+    b.className = 'filled small';
+    b.textContent = '下载';
+    b.onclick = function(){
+      var name = (r.title || 'douyin').slice(0, 40) + '.mp4';
+      var id = Bridge.dlStartRef(r.url, name, 4, 'https://www.douyin.com/');
+      if (id && id.indexOf('ERR') === 0) { setStatus($('dlStatus'), '加入失败：' + id.slice(4), 'err'); return; }
+      setStatus($('dlStatus'), '已加入下载：' + name, 'ok');
+      b.disabled = true; b.textContent = '已加入';
+      pollDownloads(true);
+    };
+    d.querySelector('.ops').appendChild(b);
+    box.appendChild(d);
+  };
+
+  /* ---------------- YouTube 助手 ---------------- */
+  function ytFormat(q){
+    var m = { '1080p60': [1080, 60], '1080p': [1080, 30], '720p60': [720, 60], '720p': [720, 30], '480p': [480, 30] };
+    var v = m[q] || [1080, 60];
+    var h = v[0], f = v[1];
+    return 'bv*[height<=' + h + '][fps<=' + f + '][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=' + h + '][fps<=' + f + ']+ba/b[height<=' + h + ']';
+  }
+
+  $('ytBtn').onclick = function(){
+    var raw = $('ytInput').value.trim();
+    if (!raw) { setStatus($('dlStatus'), '先贴一个 YouTube 链接', 'err'); return; }
+    var u = raw;
+    var m = raw.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+    if (m) u = 'https://www.youtube.com/watch?v=' + m[1];
+    else if (/^[\w-]{11}$/.test(raw)) u = 'https://www.youtube.com/watch?v=' + raw;
+    else { setStatus($('dlStatus'), '这看着不像 YouTube 链接', 'err'); return; }
+
+    var fmt = ytFormat(SET.ytQ);
+    var subArg = SET.sub === 'none' ? ''
+      : (SET.sub === 'zh'
+        ? '--write-subs --write-auto-subs --sub-langs "zh-CN,zh-Hans,zh" --embed-subs '
+        : '--write-subs --write-auto-subs --sub-langs "zh-CN,zh-Hans,zh,en,en-orig" --embed-subs ');
+    var cmd = 'python3 -m yt_dlp -f "' + fmt + '" --merge-output-format mp4 ' + subArg
+      + '--ignore-errors --sleep-subtitles 1 --retries 5 -o "/sdcard/Download/DSH-Go/%(title).60s.%(ext)s" "' + u + '"';
+
+    var box = $('ytResult');
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'dl';
+    d.style.marginTop = '10px';
+    d.innerHTML = '<div class="meta">复制下面这行，粘到 DSH 终端回车：</div>' +
+      '<pre id="ytCmd" style="white-space:pre-wrap;word-break:break-all;font-size:11.5px;line-height:1.5;background:var(--surface-high);padding:10px;border-radius:10px;margin:8px 0 0;color:var(--on-surface)"></pre>' +
+      '<div class="ops"></div>';
+    d.querySelector('#ytCmd').textContent = cmd;
+    var t = document.createElement('button');
+    t.className = 'tonal small';
+    t.textContent = '打开终端';
+    t.onclick = function(){
+      var r = (hasBridge && typeof Bridge.openTerminal === 'function') ? String(Bridge.openTerminal(cmd)) : 'ERR 不支持';
+      if (r.indexOf('OK-RUN') === 0) setStatus($('dlStatus'), '已在终端里开始下载', 'ok');
+      else if (r.indexOf('OK-OPEN') === 0) setStatus($('dlStatus'), '已打开终端，长按输入框粘贴命令', 'ok');
+      else setStatus($('dlStatus'), r.replace(/^ERR\s*/, ''), 'err');
+    };
+
+    var b = document.createElement('button');
+    b.className = 'filled small';
+    b.textContent = '复制命令';
+    b.onclick = function(){
+      var okCopy = false;
+      if (hasBridge && typeof Bridge.copy === 'function') {
+        okCopy = String(Bridge.copy(cmd)).indexOf('OK') === 0;
+      }
+      if (!okCopy && navigator.clipboard) {
+        navigator.clipboard.writeText(cmd); okCopy = true;
+      }
+      setStatus($('dlStatus'), okCopy ? '命令已复制，去终端粘贴' : '复制失败，长按上面的文字手动复制', okCopy ? 'ok' : 'err');
+      b.textContent = okCopy ? '已复制' : '复制';
+    };
+    d.querySelector('.ops').appendChild(b);
+    if (hasBridge && typeof Bridge.openTerminal === 'function') d.querySelector('.ops').appendChild(t);
+    box.appendChild(d);
+    setStatus($('dlStatus'), '命令已生成', 'ok');
+  };
+
+  /* ---------------- B 站 ---------------- */
+  var biliSeq = 0, biliPend = {};
+  function biliResolve(input){
+    return new Promise(function(resolve, reject){
+      if (!hasBridge || typeof Bridge.biliResolve !== 'function') { reject(new Error('当前环境不支持')); return; }
+      var id = ++biliSeq;
+      biliPend[id] = { resolve: resolve, reject: reject };
+      try { Bridge.biliResolve(id, input, SET.biliQn || 80); } catch (e) { delete biliPend[id]; reject(e); return; }
+      setTimeout(function(){ if (biliPend[id]) { delete biliPend[id]; reject(new Error('解析超时')); } }, 25000);
+    });
+  }
+  window.__biliDone = function(id, jsonStr){
+    var p = biliPend[id];
+    if (!p) return;
+    delete biliPend[id];
+    var r = null;
+    try { r = JSON.parse(jsonStr); } catch (e) {}
+    if (!r) { p.reject(new Error('返回格式错误')); return; }
+    if (r.ok) p.resolve(r); else p.reject(new Error(r.error || '解析失败'));
+  };
+  $('biliBtn').onclick = async function(){
+    var v = $('biliInput').value.trim();
+    if (!v) { setStatus($('dlStatus'), '先贴一个 B 站链接', 'err'); return; }
+    $('biliBtn').disabled = true;
+    setStatus($('dlStatus'), '解析中…', '', true);
+    var r;
+    try { r = await biliResolve(v); }
+    catch (e) { setStatus($('dlStatus'), '解析失败：' + e.message, 'err'); $('biliBtn').disabled = false; return; }
+    $('biliBtn').disabled = false;
+    setStatus($('dlStatus'), '解析成功', 'ok');
+    renderBili(r);
+  };
+  function renderBili(r){
+    var box = $('biliResult');
+    box.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'dl';
+    d.style.marginTop = '10px';
+    d.innerHTML =
+      '<div class="top"><span class="nm">' + esc(r.title) + '</span></div>' +
+      '<div class="meta">' + esc(r.quality) + ' · ' + fmt(r.size) + (r.urls.length > 1 ? ' · ' + r.urls.length + ' 段' : '') + '</div>' +
+      '<div class="ops"></div>';
+    var b = document.createElement('button');
+    b.className = 'filled small';
+    b.textContent = '下载';
+    b.onclick = function(){
+      var id = Bridge.dlStartBili(JSON.stringify(r.urls), r.title);
+      if (id && id.indexOf('ERR') === 0) { setStatus($('dlStatus'), '加入失败：' + id.slice(4), 'err'); return; }
+      setStatus($('dlStatus'), '已加入下载：' + r.title, 'ok');
+      b.disabled = true;
+      b.textContent = '已加入';
+      pollDownloads(true);
+    };
+    d.querySelector('.ops').appendChild(b);
+    box.appendChild(d);
+  }
+
+  /* ---------------- 网页嗅探 ---------------- */
+  var sniffResults = [];
+  $('sniffBtn').onclick = function(){
+    var u = $('sniffUrl').value.trim();
+    if (!/^https?:\/\//i.test(u)) { setStatus($('dlStatus'), '先填一个网页地址', 'err'); return; }
+    if (!hasBridge || typeof Bridge.sniff !== 'function') { setStatus($('dlStatus'), '这个版本不支持嗅探', 'err'); return; }
+    setStatus($('dlStatus'), '打开网页中…播一下视频再回来点「完成」', '', true);
+    Bridge.sniff(u);
+  };
+  window.__sniffed = function(json){
+    var list = [];
+    try { list = JSON.parse(json || '[]'); } catch (e) {}
+    sniffResults = list;
+    renderSniff(list);
+    if (list.length) setStatus($('dlStatus'), '发现 ' + list.length + ' 个资源，点下面的「下载」', 'ok');
+    else setStatus($('dlStatus'), '没发现媒体资源。先播一下视频，再点「完成」', 'err');
+  };
+  function renderSniff(list){
+    var box = $('sniffList');
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="bar"><b>嗅探到的资源</b></div>';
+    list.forEach(function(it){
+      var d = document.createElement('div');
+      d.className = 'dl';
+      var kind = it.hls ? 'HLS 流（自动合并）' : '文件';
+      d.innerHTML =
+        '<div class="top"><span class="nm">' + esc(it.name || 'media') + '</span></div>' +
+        '<div class="meta">' + kind + '</div>' +
+        '<div class="meta" style="word-break:break-all">' + esc(it.url) + '</div>' +
+        '<div class="ops"></div>';
+      var b = document.createElement('button');
+      b.className = 'tonal small';
+      b.textContent = it.hls ? '下载并合并' : '下载';
+      b.onclick = function(){
+        var id = it.hls ? Bridge.dlStartHls(it.url, it.name) : Bridge.dlStart(it.url, it.name, 8);
+        if (id && id.indexOf('ERR') === 0) { setStatus($('dlStatus'), '失败：' + id.slice(4), 'err'); return; }
+        setStatus($('dlStatus'), '已加入：' + (it.name || '任务'), 'ok');
+        pollDownloads(true);
+      };
+      d.querySelector('.ops').appendChild(b);
+      box.appendChild(d);
+    });
+  }
+
+  $('dlStart').onclick = function(){
+    var u = $('dlUrl').value.trim();
+    if (!/^https?:\/\//i.test(u)) { setStatus($('dlStatus'), '要填 http(s) 直链', 'err'); return; }
+    var name = $('dlName').value.trim();
+    if (!name) {
+      try { name = decodeURIComponent(u.split('/').pop().split('?')[0]) || 'download'; } catch (e) { name = 'download'; }
+    }
+    var id = Bridge.dlStart(u, name, parseInt($('dlConns').value, 10) || 4);
+    if (id && id.indexOf('ERR') === 0) { setStatus($('dlStatus'), '加入失败：' + id.slice(4), 'err'); return; }
+    setStatus($('dlStatus'), '已加入：' + name, 'ok');
+    $('dlUrl').value = ''; $('dlName').value = '';
+    pollDownloads(true);
+  };
+
+  /* ---------------- 任务保存 ---------------- */
+  function loadTasks(){
+    try { return JSON.parse(localStorage.getItem('pp_tasks') || '[]'); } catch (e) { return []; }
+  }
+  function storeTasks(list){
+    try { localStorage.setItem('pp_tasks', JSON.stringify(list)); } catch (e) {}
+  }
+  $('saveTask').onclick = function(){
+    var url = $('url').value.trim();
+    if (!url) { setStatus(statusEl, '先填网址', 'err'); return; }
+    var name = prompt('给这个任务起个名字', '任务 ' + (loadTasks().length + 1));
+    if (name === null) return;
+    var list = loadTasks();
+    list.unshift({
+      name: name || ('任务' + (list.length + 1)),
+      url: url,
+      row: $('rowSel').value,
+      next: $('nextSel').value,
+      max: $('maxPages').value,
+      detailFrom: $('detailFrom').value,
+      detailLimit: $('detailLimit').value,
+      f: readFieldsRaw(fieldsBox),
+      df: readFieldsRaw(detailBox),
+      at: Date.now()
+    });
+    storeTasks(list.slice(0, 30));
+    setStatus(statusEl, '已保存任务「' + name + '」', 'ok');
+    renderTasks();
+  };
+  function readFieldsRaw(box){
+    return Array.prototype.map.call(box.querySelectorAll('.fieldrow'), function(d){
+      return [d.querySelector('.fn').value, d.querySelector('.fs').value];
+    });
+  }
+  function renderTasks(){
+    var box = $('taskList'), list = loadTasks();
+    if (!list.length) { box.innerHTML = '<div class="empty">还没保存任务。在抓取页配好后点「保存任务」。</div>'; return; }
+    box.innerHTML = '';
+    list.forEach(function(t, i){
+      var d = document.createElement('div');
+      d.className = 'tk';
+      d.innerHTML = '<div class="nm">' + esc(t.name) + '</div><div class="meta">' + esc(t.url) + '</div><div class="ops"></div>';
+      var ops = d.querySelector('.ops');
+      var b1 = document.createElement('button');
+      b1.className = 'filled small';
+      b1.textContent = '载入';
+      b1.onclick = function(){
+        $('url').value = t.url || '';
+        $('rowSel').value = t.row || '';
+        $('nextSel').value = t.next || '';
+        $('maxPages').value = t.max || '3';
+        $('detailLimit').value = t.detailLimit || '5';
+        fieldsBox.innerHTML = '';
+        (t.f || []).forEach(function(p){ addField(fieldsBox, p[0], p[1]); });
+        detailBox.innerHTML = '';
+        (t.df || []).forEach(function(p){ addField(detailBox, p[0], p[1]); });
+        fillDetailFrom(t.detailFrom || '');
+        document.querySelector('nav button[data-tab="crawl"]').click();
+        setStatus(statusEl, '已载入「' + t.name + '」，点开始抓取', 'ok');
+      };
+      var b2 = document.createElement('button');
+      b2.className = 'ghost small';
+      b2.textContent = '删除';
+      b2.onclick = function(){
+        var l = loadTasks(); l.splice(i, 1); storeTasks(l); renderTasks();
+      };
+      ops.appendChild(b1); ops.appendChild(b2);
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------------- 详情来源下拉 ---------------- */
+  function fillDetailFrom(keep){
+    var sel = $('detailFrom');
+    var cur = keep !== undefined ? keep : sel.value;
+    var names = readFields(fieldsBox).map(function(f){ return f.name; });
+    sel.innerHTML = '<option value="">不做二级抓取</option>' +
+      names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+    if (cur && names.indexOf(cur) >= 0) sel.value = cur;
+  }
+
+  /* ---------------- 模板 ---------------- */
+  var TPL = {
+    books: {
+      url: 'https://book.douban.com/tag/%E5%B0%8F%E8%AF%B4',
+      row: 'li.subject-item',
+      next: 'span.next a',
+      fields: [['书名', 'h2 a'], ['链接', 'h2 a@href'], ['出版', 'div.pub'], ['评分', 'span.rating_nums']]
+    },
+    news: { url: '', row: 'article', next: '', fields: [['标题', 'h2 a'], ['链接', 'h2 a@href']] },
+    hn: {
+      url: 'https://news.ycombinator.com/',
+      row: 'tr.athing',
+      next: 'a.morelink',
+      fields: [['标题', 'span.titleline > a'], ['链接', 'span.titleline > a@href']]
+    }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.chip[data-tpl]'), function(c){
+    c.onclick = function(){
+      var t = TPL[c.dataset.tpl];
+      $('url').value = t.url;
+      $('rowSel').value = t.row;
+      $('nextSel').value = t.next;
+      fieldsBox.innerHTML = '';
+      t.fields.forEach(function(f){ addField(fieldsBox, f[0], f[1]); });
+      fillDetailFrom('');
+      setStatus(statusEl, '已套用模板，可以开始抓取', '', false);
+      lastInput();
+    };
+  });
+
+  /* ---------------- 记住配置 ---------------- */
+  function lastInput(){
+    try {
+      localStorage.setItem('pp_cfg', JSON.stringify({
+        url: $('url').value, row: $('rowSel').value, next: $('nextSel').value,
+        max: $('maxPages').value, detailFrom: $('detailFrom').value, detailLimit: $('detailLimit').value,
+        f: readFieldsRaw(fieldsBox), df: readFieldsRaw(detailBox)
+      }));
+    } catch (e) {}
+  }
+  (function restore(){
+    var cfg = null;
+    try { cfg = JSON.parse(localStorage.getItem('pp_cfg') || 'null'); } catch (e) {}
+    if (cfg && cfg.f && cfg.f.length) {
+      $('url').value = cfg.url || '';
+      $('rowSel').value = cfg.row || '';
+      $('nextSel').value = cfg.next || '';
+      $('maxPages').value = cfg.max || '3';
+      $('detailLimit').value = cfg.detailLimit || '5';
+      cfg.f.forEach(function(p){ addField(fieldsBox, p[0], p[1]); });
+      (cfg.df || []).forEach(function(p){ addField(detailBox, p[0], p[1]); });
+      fillDetailFrom(cfg.detailFrom || '');
+    } else {
+      addField(fieldsBox, '标题', 'h2');
+    }
+    if (!detailBox.children.length) addField(detailBox, '简介', '');
+  })();
+
+  // 字段变化时同步详情下拉
+  fieldsBox.addEventListener('input', function(){ fillDetailFrom(); }, true);
+  fieldsBox.addEventListener('click', function(){ setTimeout(function(){ fillDetailFrom(); }, 0); }, true);
+
+  renderTasks();
+  renderSettings();
+})();
+</script>
+</body>
+</html>
