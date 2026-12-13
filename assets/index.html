@@ -487,6 +487,7 @@ details.adv > .card{margin-top:12px}
         <button class="btn btn--outlined btn--s" id="btnIssue">反馈问题</button>
       </div>
       <div class="helper" id="repoHint" style="margin-top:12px">MIT 许可 · 仅供备份自己有权访问的内容</div>
+      <div class="helper" style="margin-top:4px">AI 生成 · 由 LUXXYA 维护</div>
     </div>
   </section>
 </main>
@@ -1102,7 +1103,7 @@ details.adv > .card{margin-top:12px}
     "抓取 · 下载 · 设置":"Crawl · Download · Settings",
     "中文优先":"Chinese first","只要中文":"Chinese only","只要英文":"English only","英文优先":"English first",
     "不要字幕":"No subtitles","中文优先·英文兜底":"Chinese, then English",
-    "下载/PickPage/":"Download/PickPage/","分片下载 · 断点续传":"Parallel download · Resume",
+    "下载/PickPage/":"Download/PickPage/","AI 生成 · 由 LUXXYA 维护":"AI-generated · maintained by LUXXYA","分片下载 · 断点续传":"Parallel download · Resume",
     "保存的抓取任务":"Saved tasks","画质与偏好":"Quality & preferences",
     "下载中":"Downloading","已暂停":"Paused","已完成":"Done","失败":"Failed","已取消":"Cancelled",
     "暂停":"Pause","继续":"Resume","取消":"Cancel","已加入":"Queued","下载并合并":"Download & merge",
@@ -1285,7 +1286,7 @@ details.adv > .card{margin-top:12px}
       labels: SUB_L, value: Math.max(0, SUB.indexOf(SET.sub)),
       onInput: function(i){ SET.sub = SUB[i]; saveSet(); }
     });
-    var ver = '2.6';
+    var ver = '2.7';
     try { if (hasBridge && Bridge.appVersion) ver = Bridge.appVersion() || ver; } catch (e) {}
     if ($('aboutVer')) $('aboutVer').textContent = '版本 ' + ver + ' · Android 7.0+';
     if ($('btnFolder')) $('btnFolder').onclick = function(){

@@ -1,5 +1,9 @@
 # PickPage · 拾页
 
+> **本项目由 AI 生成。** 代码、界面与文档由 AI（Claude）在人工指导下编写，由 [LUXXYA](https://github.com/LUXXYA) 维护与发布。
+>
+> **This project is AI-generated.** Code, UI and docs were written by AI (Claude) under human direction, maintained by LUXXYA.
+
 一个装在手机上的抓取 / 下载小工具：网页点选生成规则、批量导出、多线程下载、媒体嗅探、B 站与抖音视频下载。
 
 Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/下载时才访问目标网站）。
@@ -29,7 +33,7 @@ Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/�
 
 ## 下载
 
-**[pickpage-2.6.apk](release/pickpage-2.6.apk)**（61 KB，已签名）
+**[pickpage-2.6.apk](release/pickpage-2.7.apk)**（61 KB，已签名）
 
 ## 安装
 
