@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PickPage ${{ github.ref_name }}
+          body: |
+            抓取 / 下载 / 嗅探工具箱 · Android 7.0+
+
+            - 抓取：网页点选生成规则、翻页、二级抓取，导出 CSV / JSON / Excel
+            - 下载：多连接分片 + 断点续传，文件存到 Download/PickPage/
+            - 嗅探：捕获页面里的 mp4 / m3u8，自动合并、AES-128 解密
+            - B 站 / 抖音：解析后直接下载，B 站画质可选
+            - YouTube：生成 yt-dlp 命令，可一键交给 Termux
+            - 界面：Material Design 3，主题色可自定义，简体中文 / English
+
+            本项目由 AI 生成，由 LUXXYA 维护。
+          files: |
+            release/*.apk
+          draft: false
+          prerelease: false
