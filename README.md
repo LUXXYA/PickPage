@@ -33,7 +33,7 @@ Android 7.0+，安装包约 60 KB，不联网也能用（只有你主动抓取/�
 
 ## 下载
 
-**[pickpage-2.6.apk](release/pickpage-2.7.apk)**（61 KB，已签名）
+**[pickpage-2.6.apk](release/pickpage-2.7.1.apk)**（61 KB，已签名）
 
 ## 安装
 

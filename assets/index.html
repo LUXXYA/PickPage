@@ -472,9 +472,9 @@ details.adv > .card{margin-top:12px}
       <div style="display:flex;gap:16px;align-items:center">
         <svg viewBox="0 0 108 108" width="52" height="52" style="flex:0 0 auto;border-radius:14px;overflow:hidden" aria-label="PickPage icon">
           <rect width="108" height="108" fill="#0B57D0"/>
-          <path d="M34,22h26l16,16v48a4,4 0 0,1 -4,4h-38a4,4 0 0,1 -4,-4v-60a4,4 0 0,1 4,-4z" fill="#FFFFFF"/>
-          <path d="M60,22l16,16h-16z" fill="#C2D7FF"/>
-          <path d="M50,46h8v14h7l-11,11 -11,-11h7z" fill="#0B57D0"/>
+          <path d="M36,24h26l14,14v42a4,4 0 0,1 -4,4h-36a4,4 0 0,1 -4,-4v-52a4,4 0 0,1 4,-4z" fill="#FFFFFF"/>
+          <path d="M62,24l14,14h-14z" fill="#BFD5FF"/>
+          <path d="M44,50h24v4h-24z M44,60h24v4h-24z M44,70h14v4h-14z" fill="#0B57D0"/>
         </svg>
         <div style="min-width:0">
           <div class="t-title-medium" data-name>PickPage</div>
@@ -1286,7 +1286,7 @@ details.adv > .card{margin-top:12px}
       labels: SUB_L, value: Math.max(0, SUB.indexOf(SET.sub)),
       onInput: function(i){ SET.sub = SUB[i]; saveSet(); }
     });
-    var ver = '2.7';
+    var ver = '2.7.1';
     try { if (hasBridge && Bridge.appVersion) ver = Bridge.appVersion() || ver; } catch (e) {}
     if ($('aboutVer')) $('aboutVer').textContent = '版本 ' + ver + ' · Android 7.0+';
     if ($('btnFolder')) $('btnFolder').onclick = function(){
