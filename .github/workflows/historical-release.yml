@@ -1,0 +1,37 @@
+name: Historical release
+
+on:
+  push:
+    paths:
+      - '.release-old'
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create releases from history
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          while IFS='|' read -r tag commit file; do
+            tag="$(echo "$tag" | tr -d '[:space:]')"
+            [ -z "$tag" ] && continue
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag 已存在，跳过"
+              continue
+            fi
+            name="$(basename "$file")"
+            git show "$commit:$file" > "/tmp/$name"
+            gh release create "$tag" "/tmp/$name#$name" \
+              --title "PickPage $tag" \
+              --notes "历史版本（从 git 历史补发）"
+            echo "已创建 $tag"
+          done < .release-old
