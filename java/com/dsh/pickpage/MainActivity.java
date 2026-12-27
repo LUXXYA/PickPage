@@ -25,13 +25,42 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -55,6 +84,9 @@ public class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newSingleThreadExecutor();
     private final Map<Integer, String> bodies = new ConcurrentHashMap<>();
     private Downloader downloader;
+    // 音频转换相关
+    private String selAudioPath = "";
+    private static final int REQ_PICK_AUDIO = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -570,6 +602,223 @@ public class MainActivity extends Activity {
         public String dlList() {
             return downloader.list();
         }
+
+        /* ---- 音频转换（Bridge API） ---- */
+
+        @JavascriptInterface
+        public void openAudioPicker() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        // 尝试匹配常见音乐格式，也允许所有音频类型
+                        intent.setType("*/*");
+                        ((MainActivity) MainActivity.this).startPickAudio(intent);
+                    } catch (Throwable e) {
+                        callJs("window.__audioPicked(null)");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void convertAudio(final String fileUri, final String targetFormat, final boolean skipDecrypt) {
+            pool.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String uriStr = "";
+                    try { uriStr = Uri.parse(fileUri).getPath(); } catch (Exception ignored) {}
+                    if (uriStr == null || uriStr.isEmpty()) {
+                        // 通过 ContentProvider URI 获取真实路径
+                        uriStr = getRealPathFromUri(Uri.parse(fileUri));
+                    }
+                    if (uriStr == null) {
+                        callJs("window.__convertDone(\"ERR\",\"无法打开文件\")");
+                        return;
+                    }
+
+                    JSONObject result = new JSONObject();
+                    try {
+                        // 1. 检测格式
+                        String fmt = ConvertWorker.detectFormat(uriStr);
+                        result.put("detected_format", fmt);
+                        String inputCopy = null;
+                        File decryptedFile = null;
+
+                        // 2. 对加密格式做脱壳
+                        if (!skipDecrypt && ("qmc".equals(fmt) || "ncm".equals(fmt) || "kgm".equals(fmt) || "vpr".equals(fmt))) {
+                            File tmpDir = getCacheDir();
+                            String baseName = new File(uriStr).getName();
+                            String outName = baseName.replaceFirst("\\.[^.]+$", "") + "_decrypted." + fmt;
+                            File decFile = new File(tmpDir, outName);
+                            String msg = ConvertWorker.unshellEncrypted(uriStr, decFile.getAbsolutePath(), fmt);
+                            result.put("unshell_msg", msg);
+                            decryptedFile = decFile;
+                            inputCopy = decFile.getAbsolutePath();
+                        } else if (!skipDecrypt && !fmt.equals("auto")) {
+                            // 非标准格式但也不是加密：直接复制一份到缓存区操作
+                            File tmpDir = getCacheDir();
+                            String baseName = new File(uriStr).getName();
+                            String outName = baseName.replaceFirst("\\.[^.]+$", "") + ".copy";
+                            File copyFile = new File(tmpDir, outName);
+                            copyFile(uriStr, copyFile.getAbsolutePath());
+                            inputCopy = copyFile.getAbsolutePath();
+                        } else {
+                            // auto 或不跳脱壳：直接拷贝
+                            File tmpDir = getCacheDir();
+                            String baseName = new File(uriStr).getName();
+                            String outName = baseName.replaceFirst("\\.[^.]+$", "") + ".orig";
+                            File origFile = new File(tmpDir, outName);
+                            copyFile(uriStr, origFile.getAbsolutePath());
+                            inputCopy = origFile.getAbsolutePath();
+                        }
+
+                        // 3. 判断输出格式后缀
+                        String ext = mapExt(targetFormat);
+                        String outBaseName = decryptedFile != null
+                                ? decryptedFile.getName().replaceFirst("\\.[^.]+$", "")
+                                : new File(inputCopy).getName().replaceFirst("\\.[^.]+$", "");
+                        
+                        // ffmpeg 在 Termux 的 /data/data/com.termux/files/usr/bin/ffmpeg
+                        String ffbin = "/data/data/com.termux/files/usr/bin/ffmpeg";
+                        // 输出到 Download/PickPage 目录
+                        String outDir = android.os.Environment.getExternalStoragePublicDirectory(
+                                android.os.Environment.DIRECTORY_DOWNLOADS).getAbsolutePath() + "/PickPage";
+                        new File(outDir).mkdirs();
+                        String cmd;
+                        
+                        if ("raw".equals(fmt)) {
+                            // 已脱壳但未知具体格式，让 ffmpeg 自动识别
+                            cmd = String.format(
+                                    "%s -i \"%s\" -codec:a libmp3lame -q:a 2 -y \"%s/%s.mp3\"",
+                                    ffbin, inputCopy, outDir, outBaseName);
+                        } else {
+                            cmd = String.format(
+                                    "%s -i \"%s\" -vn -codec:a lib%s -q:a 2 -y \"%s/%s.%s\"",
+                                    ffbin, inputCopy, targetFormatToCodec(targetFormat),
+                                    outDir, outBaseName, ext);
+                        }
+
+                        result.put("cmd_hint", cmd);
+
+                        // 4. 生成 shell 命令返回给 JS，由用户粘贴到 Termux 或自动执行
+                        List<String> args = new ArrayList<>();
+                        args.add("-c");
+                        args.add(cmd);
+                        JSONArray arr = new JSONArray();
+                        for (String a : args) arr.put(a);
+                        result.put("termux_args", arr);
+
+                        // 保存输出路径供后续下载
+                        String outFile = outDir + "/" + outBaseName + "." + ext;
+                        result.put("output_file", outFile);
+                        result.put("success", true);
+
+                    } catch (Exception e) {
+                        String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                        try {
+                            result.put("success", false);
+                            result.put("error", msg);
+                        } catch (Exception ignored) {}
+                    }
+                    callJs("window.__convertDone(" + JSONObject.quote(result.toString()) + ")");
+                }
+            });
+        }
+
+        private String mapExt(String format) {
+            switch (format) {
+                case "mp3": return "mp3";
+                case "flac": return "flac";
+                case "aac": return "m4a"; // AAC 通常放在 .m4a 容器里
+                case "ogg": return "ogg";
+                case "wav": return "wav";
+                case "wma": return "wma";
+                case "m4a": return "m4a";
+                default: return "mp3";
+            }
+        }
+
+        private String targetFormatToCodec(String format) {
+            switch (format) {
+                case "mp3": return "libmp3lame";
+                case "flac": return "flac";
+                case "aac": return "aac";
+                case "ogg": return "libvorbis";
+                case "wav": return "pcm_s16le";
+                case "wma": return "wmav2";
+                case "m4a": return "aac";
+                default: return "libmp3lame";
+            }
+        }
+
+        /** 从 ContentProvider URI 获取真实文件路径 */
+        private String getRealPathFromUri(Uri uri) {
+            try {
+                String[] proj = {android.provider.MediaStore.Images.Media.DATA};
+                android.content.ContentResolver cr = getContentResolver();
+                android.database.Cursor cursor = cr.query(uri, proj, null, null, null);
+                if (cursor != null) {
+                    try {
+                        int idx = cursor.getColumnIndexOrThrow(android.provider.MediaStore.Images.Media.DATA);
+                        if (cursor.moveToFirst()) return cursor.getString(idx);
+                    } finally {
+                        cursor.close();
+                    }
+                }
+                // 回退：尝试用 openInputStream 复制到临时文件
+                java.io.File tmp = new java.io.File(getCacheDir(), "tmp_audio_" + System.nanoTime());
+                InputStream is = cr.openInputStream(uri);
+                FileOutputStream os = new FileOutputStream(tmp);
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+                is.close();
+                os.close();
+                return tmp.getAbsolutePath();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        private void copyFile(String src, String dst) throws Exception {
+            FileInputStream fin = new FileInputStream(src);
+            FileOutputStream fout = new FileOutputStream(dst);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = fin.read(buf)) > 0) fout.write(buf, 0, n);
+            fin.close();
+            fout.close();
+        }
+    }
+
+    /* ---- 启动文件选择器 ---- */
+    private void startPickAudio(Intent intent) {
+        startActivityForResult(intent, REQ_PICK_AUDIO);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                selAudioPath = uri.toString();
+                // 尝试获取文件名
+                String name = "";
+                try {
+                    name = uri.getLastPathSegment() != null ? uri.getLastPathSegment() : "audio";
+                } catch (Exception ignored) {}
+                callJs("window.__audioPicked({\"uri\":\"" + uri.toString() + "\",\"name\":\"" + esc(name) + "\"})");
+            }
+        }
+    }
+
+    private String esc(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("'", "\\'").replace("\"", "\\\"");
     }
 
     private String writeDownloads(String name, String content, String mime) throws Exception {

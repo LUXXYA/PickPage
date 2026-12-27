@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#415F91">
 <title>拾页</title>
 <style>
-/* ============ M3 Tokens ============ */
+/* ═══════════════════════════════════════
+   Material Design 3 — Pure Spec Tokens
+   ═══════════════════════════════════════ */
+
+/* ── Color roles (light) ── */
 :root{
   --primary:#415F91; --on-primary:#FFFFFF;
   --primary-container:#D6E3FF; --on-primary-container:#001B3E;
@@ -18,6 +22,7 @@
   --error-container:#FFDAD6; --on-error-container:#410002;
   --background:#FAF9FD; --on-background:#191C20;
   --surface:#FAF9FD; --on-surface:#191C20;
+  --surface-dim:#DBD9DD; --surface-bright:#FAF9FD;
   --surface-variant:#E1E2EC; --on-surface-variant:#44474F;
   --surface-container-lowest:#FFFFFF;
   --surface-container-low:#F4F3FA;
@@ -25,267 +30,510 @@
   --surface-container-high:#E8E7EE;
   --surface-container-highest:#E2E2E9;
   --outline:#74777F; --outline-variant:#C4C6D0;
-  --inverse-surface:#2F3033; --inverse-on-surface:#F0F0F6; --inverse-primary:#AAC7FF;
+  --on-surface-disabled:rgba(25,28,32,.38);
+  --inverse-surface:#2F3033; --inverse-on-surface:#F0F0F6;
+  --inverse-primary:#AAC7FF;
   --scrim:#000000;
-  --elev1:0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
-  --elev2:0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
-  --elev3:0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.30);
-  --ease:cubic-bezier(.2,0,0,1);
-  --dur:200ms;
+  --shadow:#000000;
+
+  /* ── Elevation (M3 tonal) ── */
+  --elev0: none;
+  --elev1: 0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+  --elev2: 0 1px 2px rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+  --elev3: 0 4px 8px 3px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.30);
+  --elev4: 0 6px 10px 4px rgba(0,0,0,.15), 0 2px 3px rgba(0,0,0,.30);
+  --elev5: 0 8px 12px 6px rgba(0,0,0,.15), 0 4px 4px rgba(0,0,0,.30);
+
+  /* ── Shape ── */
+  --shape-xs:4px; --shape-sm:8px; --shape-md:12px;
+  --shape-lg:16px; --shape-xl:28px; --shape-full:9999px;
+
+  /* ── State layers ── */
+  --hover:0.08; --focus:0.12; --pressed:0.12; --dragged:0.16; --disabled:0.38;
+
+  /* ── Motion ── */
+  --ease-standard:cubic-bezier(0.2,0,0,1);
+  --ease-standard-decel:cubic-bezier(0,0,0,1);
+  --ease-standard-accel:cubic-bezier(0.3,0,1,1);
+  --ease-emphasized:cubic-bezier(0.2,0,0,1);
+  --ease-emphasized-decel:cubic-bezier(0.05,0.7,0.1,1);
+  --ease-emphasized-accel:cubic-bezier(0.3,0,0.8,0.15);
+  --dur-short1:50ms; --dur-short2:100ms; --dur-short3:150ms;
+  --dur-short4:200ms; --dur-medium1:250ms; --dur-medium2:300ms;
+  --dur-medium3:350ms; --dur-medium4:400ms; --dur-long1:450ms;
+  --dur-long2:500ms;
+  /* legacy aliases for JS compat */
+  --ease:var(--ease-standard); --dur:var(--dur-short4);
+
+  --ok:#2E6B4F;
 }
-/* ============ Type scale ============ */
-html{height:100%}
+
+/* ── Reset & base ── */
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%}
 body{
-  margin:0; height:100%;
-  background:var(--surface); color:var(--on-surface);
-  font-family:Roboto,-apple-system,"Noto Sans SC","PingFang SC",system-ui,sans-serif;
-  font-size:14px; line-height:20px; letter-spacing:.25px;
-  display:flex; flex-direction:column; overflow:hidden;
+  margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface);color:var(--on-surface);
+  font-family:'Roboto','Noto Sans SC','PingFang SC',system-ui,sans-serif;
+  font-size:14px;line-height:20px;letter-spacing:0.25px;
   -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
 }
-*{box-sizing:border-box}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
-.t-title-large{font-size:22px; line-height:28px; font-weight:400; letter-spacing:0}
-.t-title-medium{font-size:16px; line-height:24px; font-weight:500; letter-spacing:.15px}
-.t-title-small{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px}
-.t-body-large{font-size:16px; line-height:24px; letter-spacing:.5px}
-.t-body-medium{font-size:14px; line-height:20px; letter-spacing:.25px}
-.t-body-small{font-size:12px; line-height:16px; letter-spacing:.4px}
-.t-label-large{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px}
-.t-label-medium{font-size:12px; line-height:16px; font-weight:500; letter-spacing:.5px}
-.t-label-small{font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px}
 
-/* ============ Top app bar ============ */
+/* ═══════════════════════════════════════
+   M3 Type Scale
+   ═══════════════════════════════════════ */
+.t-display-large{font-size:57px;line-height:64px;font-weight:400;letter-spacing:-0.25px}
+.t-display-medium{font-size:45px;line-height:52px;font-weight:400;letter-spacing:0}
+.t-display-small{font-size:36px;line-height:44px;font-weight:400;letter-spacing:0}
+.t-headline-large{font-size:32px;line-height:40px;font-weight:400;letter-spacing:0}
+.t-headline-medium{font-size:28px;line-height:36px;font-weight:400;letter-spacing:0}
+.t-headline-small{font-size:24px;line-height:32px;font-weight:400;letter-spacing:0}
+.t-title-large{font-size:22px;line-height:28px;font-weight:400;letter-spacing:0}
+.t-title-medium{font-size:16px;line-height:24px;font-weight:500;letter-spacing:0.15px}
+.t-title-small{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px}
+.t-body-large{font-size:16px;line-height:24px;font-weight:400;letter-spacing:0.5px}
+.t-body-medium{font-size:14px;line-height:20px;font-weight:400;letter-spacing:0.25px}
+.t-body-small{font-size:12px;line-height:16px;font-weight:400;letter-spacing:0.4px}
+.t-label-large{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px}
+.t-label-medium{font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.5px}
+.t-label-small{font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.5px}
+
+/* ═══════════════════════════════════════
+   Top App Bar (M3 small)
+   ═══════════════════════════════════════ */
 .topbar{
-  flex:0 0 auto; height:64px; display:flex; align-items:center; gap:12px;
+  flex:0 0 auto;height:64px;display:flex;align-items:center;gap:12px;
   padding:calc(env(safe-area-inset-top)) 16px 0 16px;
-  background:var(--surface); position:relative; z-index:2;
+  background:var(--surface);position:relative;z-index:2;
 }
-.topbar__title{font-size:22px; line-height:28px; font-weight:400; flex:0 0 auto}
-.topbar__sub{font-size:12px; line-height:16px; color:var(--on-surface-variant); flex:1 1 auto; margin-left:4px}
+.topbar__title{
+  font-size:22px;line-height:28px;font-weight:400;letter-spacing:0;
+  flex:0 0 auto;
+}
+.topbar__sub{
+  font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.5px;
+  color:var(--on-surface-variant);flex:1 1 auto;margin-left:4px;
+}
 .icon-btn{
-  width:48px; height:48px; border-radius:50%; border:none; background:transparent;
-  color:var(--on-surface-variant); display:flex; align-items:center; justify-content:center;
-  margin-right:-8px;
+  width:48px;height:48px;border-radius:var(--shape-full);
+  border:none;background:transparent;color:var(--on-surface-variant);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:background var(--dur-short2) var(--ease-standard);
 }
 .icon-btn svg{width:24px;height:24px;fill:currentColor}
-.icon-btn:active{background:var(--surface-container-high)}
+.icon-btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:currentColor;opacity:0;transition:opacity var(--dur-short2);
+}
+.icon-btn:hover::before{opacity:var(--hover)}
+.icon-btn:focus-visible::before{opacity:var(--focus)}
+.icon-btn:active::before{opacity:var(--pressed)}
 
-/* ============ Main ============ */
-main{flex:1 1 auto; overflow-y:auto; padding:8px 16px 24px; -webkit-overflow-scrolling:touch}
+/* ═══════════════════════════════════════
+   Main content
+   ═══════════════════════════════════════ */
+main{
+  flex:1 1 auto;overflow-y:auto;
+  padding:8px 16px 24px;
+  -webkit-overflow-scrolling:touch;
+}
 .page{display:none}
 .page.on{display:block}
 
-/* ============ Card ============ */
+/* ═══════════════════════════════════════
+   Cards (M3 elevated / filled / outlined)
+   ═══════════════════════════════════════ */
 .card{
-  background:var(--surface-container); border-radius:12px;
-  padding:16px; margin:0 0 12px;
+  background:var(--surface-container);
+  border-radius:var(--shape-md);
+  padding:16px;margin:0 0 12px;
+  transition:box-shadow var(--dur-short3) var(--ease-standard);
 }
 .card--filled{background:var(--surface-container-highest)}
+.card--outlined{
+  background:var(--surface);
+  border:1px solid var(--outline-variant);
+}
 .card__title{
-  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
-  color:var(--on-surface-variant); margin-bottom:12px;
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  color:var(--on-surface-variant);margin-bottom:12px;
 }
 
-/* ============ Text field (filled) ============ */
-.tf{position:relative; display:block; margin:0 0 16px}
+/* ═══════════════════════════════════════
+   Text Fields (M3 filled)
+   ═══════════════════════════════════════ */
+.tf{position:relative;display:block;margin:0 0 16px}
 .tf input{
-  width:100%; height:56px; padding:20px 16px 6px;
+  width:100%;height:56px;padding:20px 16px 6px;
   background:var(--surface-container-highest);
-  border:none; border-radius:4px 4px 0 0;
+  border:none;border-radius:var(--shape-xs) var(--shape-xs) 0 0;
   border-bottom:1px solid var(--outline);
-  color:var(--on-surface); font-size:16px; line-height:24px; letter-spacing:.5px;
-  outline:none; appearance:none;
+  color:var(--on-surface);
+  font-size:16px;line-height:24px;letter-spacing:0.5px;
+  outline:none;appearance:none;
+  transition:border-color var(--dur-short2) var(--ease-standard);
 }
 .tf input::placeholder{color:transparent}
 .tf__label{
-  position:absolute; left:16px; top:17px; pointer-events:none;
-  font-size:16px; line-height:24px; letter-spacing:.5px; color:var(--on-surface-variant);
-  transition:top var(--dur) var(--ease), font-size var(--dur) var(--ease);
+  position:absolute;left:16px;top:17px;pointer-events:none;
+  font-size:16px;line-height:24px;letter-spacing:0.5px;
+  color:var(--on-surface-variant);
+  transition:top var(--dur-short2) var(--ease-standard),
+             font-size var(--dur-short2) var(--ease-standard);
 }
 .tf input:focus + .tf__label,
-.tf input:not(:placeholder-shown) + .tf__label{top:8px; font-size:12px; line-height:16px; letter-spacing:.4px}
+.tf input:not(:placeholder-shown) + .tf__label{
+  top:8px;font-size:12px;line-height:16px;letter-spacing:0.4px;
+}
 .tf input:focus{border-bottom-color:transparent}
 .tf__line{
-  position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:1px;
-  background:var(--primary); transform:scaleX(0); transform-origin:center;
-  transition:transform var(--dur) var(--ease);
+  position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;
+  background:var(--primary);
+  transform:scaleX(0);transform-origin:center;
+  transition:transform var(--dur-short3) var(--ease-standard);
 }
 .tf input:focus ~ .tf__line{transform:scaleX(1)}
-.tf--dense input{height:48px; padding-top:16px}
+.tf--dense input{height:48px;padding-top:16px}
 
-/* ============ Buttons ============ */
+/* ═══════════════════════════════════════
+   Buttons (M3 spec)
+   ═══════════════════════════════════════ */
 .btn{
-  position:relative; overflow:hidden;
-  height:40px; padding:0 24px; border:none; border-radius:20px;
-  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  transition:background var(--dur) var(--ease);
+  position:relative;overflow:hidden;cursor:pointer;
+  height:40px;padding:0 24px;border:none;border-radius:var(--shape-full);
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background var(--dur-short2) var(--ease-standard),
+             box-shadow var(--dur-short2) var(--ease-standard);
 }
-.btn--filled{background:var(--primary); color:var(--on-primary)}
-.btn--tonal{background:var(--secondary-container); color:var(--on-secondary-container)}
-.btn--outlined{background:transparent; color:var(--primary); border:1px solid var(--outline); padding:0 23px}
-.btn--text{background:transparent; color:var(--primary); padding:0 12px}
-.btn--full{width:100%}
-.btn--s{height:32px; padding:0 16px; font-size:13px}
-.btn:disabled{background:rgba(0,0,0,.12); color:rgba(0,0,0,.38); border-color:transparent}
-.btn:active::after{content:""; position:absolute; inset:0; background:currentColor; opacity:.12}
+/* state layer */
+.btn::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:currentColor;opacity:0;
+  transition:opacity var(--dur-short2) var(--ease-standard);
+}
+.btn:hover::after{opacity:var(--hover)}
+.btn:focus-visible::after{opacity:var(--focus)}
+.btn:active::after{opacity:var(--pressed)}
 
-/* ============ Segmented button ============ */
-.seg{display:flex; border:1px solid var(--outline); border-radius:20px; overflow:hidden; height:40px; margin-bottom:16px}
+.btn--filled{
+  background:var(--primary);color:var(--on-primary);
+  box-shadow:var(--elev0);
+}
+.btn--filled:hover{box-shadow:var(--elev1)}
+.btn--tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn--outlined{
+  background:transparent;color:var(--primary);
+  border:1px solid var(--outline);padding:0 23px;
+}
+.btn--text{background:transparent;color:var(--primary);padding:0 12px}
+.btn--full{width:100%}
+.btn--s{height:32px;padding:0 16px;font-size:13px;border-radius:var(--shape-full)}
+.btn:disabled{
+  background:rgba(0,0,0,.12);color:rgba(0,0,0,.38);
+  border-color:transparent;box-shadow:none;pointer-events:none;
+}
+.btn:disabled::after{display:none}
+
+/* ═══════════════════════════════════════
+   Segmented Button (M3)
+   ═══════════════════════════════════════ */
+.seg{
+  display:flex;border:1px solid var(--outline);
+  border-radius:var(--shape-full);overflow:hidden;
+  height:40px;margin-bottom:16px;
+}
 .seg button{
-  flex:1; border:none; background:transparent; color:var(--on-surface);
-  font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
-  border-right:1px solid var(--outline); transition:background var(--dur) var(--ease);
+  flex:1;border:none;background:transparent;color:var(--on-surface);
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  border-right:1px solid var(--outline);cursor:pointer;position:relative;
+  transition:background var(--dur-short2) var(--ease-standard);
 }
 .seg button:last-child{border-right:none}
-.seg button.on{background:var(--secondary-container); color:var(--on-secondary-container)}
+.seg button.on{
+  background:var(--secondary-container);color:var(--on-secondary-container);
+}
+.seg button::after{
+  content:"";position:absolute;inset:0;
+  background:currentColor;opacity:0;transition:opacity var(--dur-short2);
+}
+.seg button:hover::after{opacity:var(--hover)}
 
-/* ============ Chips ============ */
-.chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin:0 0 4px; scrollbar-width:none}
+/* ═══════════════════════════════════════
+   Filter Chips (M3)
+   ═══════════════════════════════════════ */
+.chips{
+  display:flex;gap:8px;overflow-x:auto;
+  padding:2px 0 8px;margin:0 0 4px;scrollbar-width:none;
+}
 .chips::-webkit-scrollbar{display:none}
 .chip{
-  flex:0 0 auto; height:32px; padding:0 14px; border-radius:8px;
-  border:1px solid var(--outline-variant); background:transparent;
-  color:var(--on-surface-variant); font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
-  transition:background var(--dur) var(--ease);
+  flex:0 0 auto;height:32px;padding:0 16px;
+  border-radius:var(--shape-sm);
+  border:1px solid var(--outline-variant);background:transparent;
+  color:var(--on-surface-variant);
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  cursor:pointer;position:relative;
+  transition:background var(--dur-short2) var(--ease-standard),
+             border-color var(--dur-short2) var(--ease-standard);
 }
-.chip.sel{background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent}
+.chip:hover{background:rgba(0,0,0,.04)}
+.chip.sel{
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+  border-color:transparent;
+}
 
-/* ============ Slider ============ */
-.md-slider{position:relative; height:56px; margin:6px 0 0}
+/* ═══════════════════════════════════════
+   Slider (M3 continuous)
+   ═══════════════════════════════════════ */
+.md-slider{position:relative;height:56px;margin:6px 0 0}
 .md-slider .track{
-  position:absolute; top:20px; left:2px; right:2px; height:16px; border-radius:8px;
-  background:var(--surface-container-highest);
+  position:absolute;top:20px;left:2px;right:2px;height:16px;
+  border-radius:var(--shape-sm);background:var(--surface-container-highest);
 }
-.md-slider .fill{position:absolute; top:20px; left:2px; height:16px; border-radius:8px; background:var(--primary); z-index:2; pointer-events:none}
+.md-slider .fill{
+  position:absolute;top:20px;left:2px;height:16px;
+  border-radius:var(--shape-sm);background:var(--primary);
+  z-index:2;pointer-events:none;
+}
 .md-slider .stop{
-  position:absolute; top:26px; width:4px; height:4px; border-radius:2px;
-  background:var(--on-secondary-container); opacity:.6; z-index:3; pointer-events:none;
+  position:absolute;top:26px;width:4px;height:4px;
+  border-radius:var(--shape-xs);
+  background:var(--on-secondary-container);opacity:0.6;
+  z-index:3;pointer-events:none;
 }
 .md-slider .bubble{
-  position:absolute; top:-4px; transform:translateX(-50%);
-  background:var(--primary); color:var(--on-primary);
-  font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px;
-  padding:2px 8px; border-radius:4px; white-space:nowrap; pointer-events:none; z-index:4;
+  position:absolute;top:-4px;transform:translateX(-50%);
+  background:var(--primary);color:var(--on-primary);
+  font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.5px;
+  padding:2px 8px;border-radius:var(--shape-xs);
+  white-space:nowrap;pointer-events:none;z-index:4;
+  min-width:38px;text-align:center;letter-spacing:0;
 }
-.md-slider input{
-  -webkit-appearance:none; appearance:none;
-  position:absolute; top:0; bottom:0; left:2px; right:2px; width:calc(100% - 4px); height:56px;
-  margin:0; padding:0; background:transparent; border:none; z-index:1;
-}
-.md-slider input::-webkit-slider-runnable-track{height:56px; background:transparent}
-.md-slider input::-webkit-slider-thumb{
-  -webkit-appearance:none; width:4px; height:44px; border-radius:2px;
-  background:var(--primary); margin-top:6px;
-}
-.md-scale{display:flex; justify-content:space-between; margin:-8px 0 16px; color:var(--on-surface-variant); font-size:11px; line-height:16px}
-.md-slider .bubble{min-width:38px; text-align:center; letter-spacing:0}
 .md-slider .bubble.at-end{transform:translateX(-100%)}
 .md-slider .bubble.at-start{transform:translateX(0)}
+.md-slider input{
+  -webkit-appearance:none;appearance:none;
+  position:absolute;top:0;bottom:0;left:2px;right:2px;
+  width:calc(100% - 4px);height:56px;
+  margin:0;padding:0;background:transparent;border:none;z-index:1;
+  cursor:pointer;
+}
+.md-slider input::-webkit-slider-runnable-track{height:56px;background:transparent}
+.md-slider input::-webkit-slider-thumb{
+  -webkit-appearance:none;width:4px;height:44px;
+  border-radius:2px;background:var(--primary);margin-top:6px;
+}
+.md-scale{
+  display:flex;justify-content:space-between;
+  margin:-8px 0 16px;color:var(--on-surface-variant);
+  font-size:11px;line-height:16px;
+}
 
-/* ============ Swatches ============ */
-.swatches{display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 16px}
-.sw{width:32px;height:32px;border-radius:50%;border:none;padding:0;position:relative}
-.sw.sel::after{content:"";position:absolute;inset:-4px;border:2px solid var(--on-surface);border-radius:50%;opacity:.9}
+/* ═══════════════════════════════════════
+   Swatches
+   ═══════════════════════════════════════ */
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 16px}
+.sw{
+  width:32px;height:32px;border-radius:50%;
+  border:none;padding:0;position:relative;cursor:pointer;
+  transition:transform var(--dur-short2) var(--ease-standard);
+}
+.sw:hover{transform:scale(1.1)}
+.sw.sel::after{
+  content:"";position:absolute;inset:-4px;
+  border:2px solid var(--on-surface);border-radius:50%;opacity:0.9;
+}
 
-/* ============ Status / helper ============ */
+/* ═══════════════════════════════════════
+   Status / Helper / Divider
+   ═══════════════════════════════════════ */
 .status{
-  display:flex; align-items:center; gap:8px; min-height:20px;
-  font-size:12px; line-height:16px; letter-spacing:.4px;
-  color:var(--on-surface-variant); margin:4px 0 12px;
+  display:flex;align-items:center;gap:8px;min-height:20px;
+  font-size:12px;line-height:16px;letter-spacing:0.4px;
+  color:var(--on-surface-variant);margin:4px 0 12px;
 }
 .status.err{color:var(--error)}
 .status.ok{color:var(--primary)}
 .spin{animation:sp 900ms linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.helper{font-size:12px; line-height:16px; letter-spacing:.4px; color:var(--on-surface-variant)}
-.divider{height:1px; background:var(--outline-variant); margin:12px 0}
-
-/* ============ List / download items ============ */
-.item{
-  background:var(--surface-container-low); border-radius:12px;
-  padding:14px 16px; margin:0 0 10px;
+.helper{
+  font-size:12px;line-height:16px;letter-spacing:0.4px;
+  color:var(--on-surface-variant);
 }
-.item__title{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.item__meta{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
-.item__ops{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
-.progress{height:4px; border-radius:2px; background:var(--surface-variant); margin-top:12px; overflow:hidden}
-.progress > i{display:block; height:100%; background:var(--primary); width:0; transition:width 300ms var(--ease)}
+.divider{height:1px;background:var(--outline-variant);margin:12px 0}
+
+/* ═══════════════════════════════════════
+   List Items
+   ═══════════════════════════════════════ */
+.item{
+  background:var(--surface-container-low);
+  border-radius:var(--shape-md);padding:14px 16px;margin:0 0 10px;
+  transition:background var(--dur-short2) var(--ease-standard);
+}
+.item__title{
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.item__meta{
+  font-size:12px;line-height:16px;
+  color:var(--on-surface-variant);margin-top:2px;word-break:break-all;
+}
+.item__ops{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.progress{
+  height:4px;border-radius:2px;
+  background:var(--surface-variant);margin-top:12px;overflow:hidden;
+}
+.progress > i{
+  display:block;height:100%;background:var(--primary);
+  width:0;transition:width 300ms var(--ease-standard);
+}
 .progress.done > i{background:var(--primary)}
 .progress.err > i{background:var(--error)}
 
-/* ============ Table ============ */
-.table-wrap{background:var(--surface-container); border-radius:12px; overflow:auto; max-height:46vh}
-table{border-collapse:collapse; width:100%; font-size:13px; line-height:18px}
-th,td{padding:10px 14px; text-align:left; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis}
+/* ═══════════════════════════════════════
+   Data Table (M3)
+   ═══════════════════════════════════════ */
+.table-wrap{
+  background:var(--surface-container);
+  border-radius:var(--shape-md);overflow:auto;max-height:46vh;
+}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:18px}
+th,td{
+  padding:10px 14px;text-align:left;white-space:nowrap;
+  max-width:220px;overflow:hidden;text-overflow:ellipsis;
+}
 th{
-  position:sticky; top:0; z-index:1;
-  background:var(--surface-container-high); color:var(--on-surface-variant);
-  font-size:11px; line-height:16px; font-weight:500; letter-spacing:.5px;
+  position:sticky;top:0;z-index:1;
+  background:var(--surface-container-high);
+  color:var(--on-surface-variant);
+  font-size:11px;line-height:16px;font-weight:500;letter-spacing:0.5px;
 }
 tbody tr{border-top:1px solid var(--outline-variant)}
 
-/* ============ Field rows ============ */
-.fieldrow{display:flex; gap:8px; margin-bottom:12px; align-items:flex-end}
+/* ═══════════════════════════════════════
+   Field Rows
+   ═══════════════════════════════════════ */
+.fieldrow{display:flex;gap:8px;margin-bottom:12px;align-items:flex-end}
 .fieldrow .n{flex:0 0 84px}
 .fieldrow .s{flex:1}
-.fieldrow .x{flex:0 0 auto; width:36px; height:36px; border-radius:18px; border:none; background:transparent; color:var(--on-surface-variant)}
+.fieldrow .x{
+  flex:0 0 auto;width:36px;height:36px;
+  border-radius:var(--shape-full);border:none;
+  background:transparent;color:var(--on-surface-variant);
+  cursor:pointer;position:relative;
+}
+.fieldrow .x::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:currentColor;opacity:0;transition:opacity var(--dur-short2);
+}
+.fieldrow .x:hover::after{opacity:var(--hover)}
 
-/* ============ Details ============ */
+/* ═══════════════════════════════════════
+   Details / Disclosure
+   ═══════════════════════════════════════ */
 details.adv{margin:0 0 12px}
 details.adv > summary{
-  list-style:none; cursor:pointer; border:1px solid var(--outline-variant);
-  border-radius:12px; padding:14px 16px; color:var(--on-surface-variant);
-  font-size:14px; line-height:20px; font-weight:500;
+  list-style:none;cursor:pointer;
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  color:var(--primary);padding:8px 0;display:flex;align-items:center;
 }
 details.adv > summary::-webkit-details-marker{display:none}
 details.adv > summary::after{
-  content:""; float:right; width:8px; height:8px; margin-top:5px;
-  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
-  transform:rotate(45deg); transition:transform var(--dur) var(--ease);
+  content:"";display:inline-block;width:18px;height:18px;margin-left:4px;
+  border:solid var(--primary);border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+  transition:transform var(--dur-short2) var(--ease-standard);
 }
 details.adv[open] > summary::after{transform:rotate(-135deg)}
 details.adv > .card{margin-top:12px}
 
-/* ============ Navigation bar ============ */
+/* ═══════════════════════════════════════
+   Navigation Bar (M3 spec: 80dp)
+   ═══════════════════════════════════════ */
 .nav{
-  flex:0 0 auto; display:flex; height:80px;
-  background:var(--surface-container); padding-bottom:env(safe-area-inset-bottom);
+  flex:0 0 auto;display:flex;height:80px;
+  background:var(--surface-container);
+  padding-bottom:env(safe-area-inset-bottom);
 }
 .nav__item{
-  flex:1; border:none; background:transparent; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:4px; color:var(--on-surface-variant);
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;border:none;background:transparent;
+  color:var(--on-surface-variant);cursor:pointer;
+  position:relative;padding:12px 0 16px;
+  transition:color var(--dur-short2) var(--ease-standard);
 }
 .nav__ind{
-  width:64px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center;
-  transition:background var(--dur) var(--ease);
+  width:64px;height:32px;border-radius:var(--shape-full);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--dur-short3) var(--ease-standard),
+             color var(--dur-short2) var(--ease-standard);
 }
 .nav__ind svg{width:24px;height:24px;fill:currentColor}
-.nav__label{font-size:12px; line-height:16px; font-weight:500; letter-spacing:.5px}
-.nav__item.on{color:var(--on-surface)}
-.nav__item.on .nav__ind{background:var(--secondary-container); color:var(--on-secondary-container)}
-
-.empty{color:var(--on-surface-variant); font-size:13px; padding:16px 4px}
-.select{
-  width:100%; height:48px; margin:0 0 16px; padding:0 14px;
-  background:var(--surface-container-highest); color:var(--on-surface);
-  border:none; border-bottom:1px solid var(--outline); border-radius:4px 4px 0 0;
-  font-size:15px; appearance:none;
+.nav__label{
+  font-size:12px;line-height:16px;font-weight:500;letter-spacing:0.5px;
 }
-/* 兼容旧类名 */
-.dl,.tk{background:var(--surface-container); border-radius:12px; padding:14px 16px; margin:0 0 10px}
-.dl .top{display:flex; gap:10px; align-items:baseline; justify-content:space-between}
-.dl .nm,.tk .nm{font-size:14px; line-height:20px; font-weight:500; letter-spacing:.1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.dl .meta,.tk .meta{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:2px; word-break:break-all}
-.dl .ops,.tk .ops{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center}
-.pb{height:4px; border-radius:2px; background:var(--surface-variant); margin-top:12px; overflow:hidden}
-.pb i{display:block; height:100%; background:var(--primary); width:0; transition:width 300ms var(--ease)}
+.nav__item.on{color:var(--on-surface)}
+.nav__item.on .nav__ind{
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+}
+/* state layer on indicator pill */
+.nav__item::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:currentColor;opacity:0;transition:opacity var(--dur-short2);
+}
+.nav__item:hover::before{opacity:var(--hover)}
+.nav__item:active::before{opacity:var(--pressed)}
+
+/* ═══════════════════════════════════════
+   Toast / Snackbar (M3)
+   ═══════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:96px;left:16px;right:16px;z-index:99;
+  background:var(--inverse-surface);color:var(--inverse-on-surface);
+  border-radius:var(--shape-xs);padding:14px 16px;
+  font-size:14px;line-height:20px;letter-spacing:0.25px;
+  box-shadow:var(--elev3);
+  animation:toastIn var(--dur-medium2) var(--ease-emphasized-decel);
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════
+   Download / Task items
+   ═══════════════════════════════════════ */
+.dl,.tk{
+  background:var(--surface-container-low);
+  border-radius:var(--shape-md);padding:14px 16px;margin:0 0 10px;
+}
+.dl .title,.tk .title{
+  font-size:14px;line-height:20px;font-weight:500;letter-spacing:0.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dl .meta,.tk .meta{
+  font-size:12px;line-height:16px;
+  color:var(--on-surface-variant);margin-top:2px;word-break:break-all;
+}
+.dl .ops,.tk .ops{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.pb{
+  height:4px;border-radius:2px;
+  background:var(--surface-variant);margin-top:12px;overflow:hidden;
+}
+.pb i{
+  display:block;height:100%;background:var(--primary);
+  width:0;transition:width 300ms var(--ease-standard);
+}
 .pb.done i{background:var(--primary)}
 .pb.err i{background:var(--error)}
-.hint{font-size:12px; line-height:16px; color:var(--on-surface-variant); margin-top:8px}
+.hint{
+  font-size:12px;line-height:16px;
+  color:var(--on-surface-variant);margin-top:8px;
+}
 </style>
 </head>
 <body>
@@ -490,6 +738,64 @@ details.adv > .card{margin-top:12px}
       <div class="helper" style="margin-top:4px">AI 生成 · 由 LUXXYA 维护</div>
     </div>
   </section>
+
+  <!-- ================= 转码 ================= -->
+  <section class="page" id="page-convert">
+    <div class="card">
+      <div class="card__title">🎵 音乐格式转换</div>
+      <p class="helper">支持 NCM（网易云）、QMC（QQ音乐）、KGM/KGMA（酷狗）、VPR（酷狗VIP）、Xiami、普通 MP3/FLAC/AAC 等格式。通过 Termux 调 ffmpeg 完成。</p>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn--outlined" id="btnPickAudio">📂 选择音频文件</button>
+      </div>
+      <div id="audioFileInfo" style="margin-top:10px;display:none;background:var(--surface-container);padding:10px;border-radius:8px">
+        <div style="font-size:13px;line-height:18px;color:var(--on-surface-variant)">
+          📄 文件名：<span id="audioName"></span><br>
+          🔍 检测格式：<span id="audioFmt" style="color:var(--primary);font-weight:500">待检测</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">输出格式</div>
+      <div class="seg" id="fmtSel">
+        <button data-f="mp3" class="active">MP3</button>
+        <button data-f="flac">FLAC</button>
+        <button data-f="aac">AAC/M4A</button>
+        <button data-f="ogg">OGG</button>
+        <button data-f="wav">WAV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn" id="btnConvert">🔄 开始转换</button>
+        <button class="btn btn--outlined" id="btnSkipDecrypt" title="跳过脱壳检测">跳过脱壳</button>
+      </div>
+      <div id="convertProgress" style="display:none">
+        <div style="height:6px;background:var(--surface-container-highest);border-radius:3px;overflow:hidden;margin-bottom:8px">
+          <div id="convBar" style="height:100%;width:0;background:var(--primary);transition:width .3s var(--ease);border-radius:3px"></div>
+        </div>
+        <div id="convLog" class="helper" style="font-family:monospace;font-size:11px;max-height:80px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:var(--surface-container-lowest);padding:8px;border-radius:6px"></div>
+      </div>
+      <div id="convResult" class="helper" style="display:none;margin-top:10px"></div>
+      <div id="convDownload" style="display:none;margin-top:12px">
+        <button class="btn btn--outlined btn--s" id="btnSaveConv">💾 保存结果</button>
+        <button class="btn btn--outlined btn--s" id="btnOpenFolder">📁 打开文件夹</button>
+      </div>
+    </div>
+
+    <div class="card card--filled">
+      <div class="helper" style="line-height:18px;font-size:12px">
+        <b>🔒 加密格式说明：</b><br>
+        NCM — 自动去除网易云魔数头并提取音频流<br>
+        QMC* — 尝试异或脱壳，对 QQ 音乐旧加密有效<br>
+        KGM/KGMA — 酷狗加密格式，自动检测并脱壳<br>
+        VPR — 酷狗 VIP 下载格式，自动解密<br>
+        其他常见格式直接交给 ffmpeg 转码<br>
+        <span style="color:var(--error)">⚠️ 大文件需要较长时间，请勿锁屏</span>
+      </div>
+    </div>
+  </section>
 </main>
 
 <nav class="nav">
@@ -508,6 +814,10 @@ details.adv > .card{margin-top:12px}
   <button class="nav__item" data-tab="set">
     <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></span>
     <span class="nav__label">设置</span>
+  </button>
+  <button class="nav__item" data-tab="convert">
+    <span class="nav__ind"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-7.59 7.59L10 17z"/></svg></span>
+    <span class="nav__label">转码</span>
   </button>
 </nav>
 
@@ -537,10 +847,11 @@ details.adv > .card{margin-top:12px}
     b.onclick = function(){
       Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.toggle('on', x === b); });
       Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.toggle('on', p.id === 'page-' + b.dataset.tab); });
-      var SUBS = { crawl: '抓取 · 下载 · 设置', down: '分片下载 · 断点续传', tasks: '保存的抓取任务', set: '画质与偏好' };
+      var SUBS = { crawl: '抓取 · 下载 · 设置', down: '分片下载 · 断点续传', tasks: '保存的抓取任务', set: '画质与偏好', convert: '音乐格式转换' };
       $('sub').textContent = tText(SUBS[b.dataset.tab] || '');
       if (b.dataset.tab === 'down') pollDownloads(true);
       if (b.dataset.tab === 'tasks') renderTasks();
+      if (b.dataset.tab === 'convert') initConvertTab();
     };
   });
 
@@ -1023,6 +1334,7 @@ details.adv > .card{margin-top:12px}
         '--error-container': '#93000A', '--on-error-container': '#FFDAD6',
         '--background': H(h, 16, 7), '--on-background': H(h, 10, 91),
         '--surface': H(h, 16, 7), '--on-surface': H(h, 10, 91),
+        '--surface-dim': H(h, 14, 6), '--surface-bright': H(h, 14, 15),
         '--surface-variant': H(h, 12, 28), '--on-surface-variant': H(h, 10, 74),
         '--surface-container-lowest': H(h, 18, 5),
         '--surface-container-low': H(h, 14, 10),
@@ -1050,6 +1362,7 @@ details.adv > .card{margin-top:12px}
         '--error-container': '#FFDAD6', '--on-error-container': '#410002',
         '--background': H(h, 30, 99), '--on-background': H(h, 16, 11),
         '--surface': H(h, 30, 99), '--on-surface': H(h, 16, 11),
+        '--surface-dim': H(h, 18, 87), '--surface-bright': H(h, 30, 99),
         '--surface-variant': H(h, 16, 90), '--on-surface-variant': H(h, 12, 30),
         '--surface-container-lowest': '#FFFFFF',
         '--surface-container-low': H(h, 22, 96.5),
@@ -1703,6 +2016,157 @@ details.adv > .card{margin-top:12px}
   renderSettings();
   renderYtSubChips();
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
+
+  /* ==================== 转码 Tab 逻辑 ==================== */
+  var selFileUri = '', selFileName = '';
+  var outExt = 'mp3';
+  
+  function initConvertTab(){
+    // 格式选择按钮点击处理
+    Array.prototype.forEach.call(document.querySelectorAll('#fmtSel button'), function(b){
+      b.onclick = function(){
+        Array.prototype.forEach.call(document.querySelectorAll('#fmtSel button'), function(x){
+          x.classList.remove('active');
+        });
+        b.classList.add('active');
+        outExt = b.dataset.f;
+      };
+    });
+
+    // 选择音频文件
+    $('btnPickAudio').onclick = function(){
+      if (typeof Bridge !== 'undefined' && Bridge.openAudioPicker) {
+        Bridge.openAudioPicker();
+      } else {
+        alert('Bridge 未就绪，请确保在 App 中打开');
+      }
+    };
+
+    // 转换按钮
+    $('btnConvert').onclick = function(){
+      if (!selFileUri) { 
+        setStatus($('status'), '请先选择文件', 'err'); 
+        return; 
+      }
+      doConvert(selFileUri, outExt, $('btnSkipDecrypt').classList.contains('active'));
+    };
+
+    // 跳过脱壳切换
+    $('btnSkipDecrypt').onclick = function(){
+      this.classList.toggle('active');
+    };
+
+    // 保存结果按钮
+    $('btnSaveConv').onclick = function(){
+      if (typeof Bridge !== 'undefined' && Bridge.openFolder) {
+        Bridge.openFolder();
+      } else {
+        alert('Bridge.openFolder 不可用');
+      }
+    };
+
+    // 打开文件夹
+    $('btnOpenFolder').onclick = function(){
+      if (typeof Bridge !== 'undefined' && Bridge.openFolder) {
+        Bridge.openFolder();
+      }
+    };
+  }
+
+  window.__audioPicked = function(data){
+    if (!data || !data.uri) return;
+    selFileUri = data.uri;
+    selFileName = data.name || 'audio';
+    $('audioFileInfo').style.display = '';
+    $('audioName').textContent = esc(selFileName);
+    $('audioFmt').textContent = '待检测';
+    $('convResult').style.display = 'none';
+    $('convDownload').style.display = 'none';
+    $('convertProgress').style.display = 'none';
+  };
+
+  function doConvert(fileUri, targetFormat, skipDecrypt){
+    $('convertProgress').style.display = '';
+    $('convBar').style.width = '0%';
+    $('convLog').textContent = '正在解析文件…\n';
+    $('convResult').style.display = 'none';
+    $('convDownload').style.display = 'none';
+    
+    try {
+      if (typeof Bridge !== 'undefined' && Bridge.convertAudio) {
+        Bridge.convertAudio(fileUri, targetFormat, skipDecrypt);
+      } else {
+        $('convLog').textContent += '❌ Bridge.convertAudio 不可用\n';
+        setStatus($('convLog'), '错误', 'err');
+      }
+    } catch(e){
+      $('convLog').textContent += '调用失败：' + e.message + '\n';
+      setStatus($('convLog'), '错误', 'err');
+    }
+  }
+
+  window.__convertDone = function(resultJson){
+    var r;
+    try { r = JSON.parse(resultJson); } catch(e){ 
+      $('convLog').textContent += '❌ 解析结果失败：' + e.message + '\n';
+      return; 
+    }
+    
+    $('convLog').textContent += '\n';
+    
+    if (!r.success && r.error){
+      $('convLog').textContent += '❌ ' + r.error + '\n';
+      setStatus($('convLog'), '转换失败', 'err');
+      return;
+    }
+
+    // 显示检测结果
+    if (r.detected_format){
+      $('audioFmt').textContent = r.detected_format.toUpperCase();
+    }
+    if (r.unshell_msg){
+      $('convLog').textContent += '脱壳：' + r.unshell_msg + '\n';
+    }
+    if (r.cmd_hint){
+      $('convLog').textContent += '命令：' + r.cmd_hint + '\n';
+      try { if (Bridge.copy) Bridge.copy(r.cmd_hint); } catch(e){}
+    }
+
+    // 进度模拟
+    var steps = [{w:20,t:'写入配置…'}, {w:50,t:'准备 ffmpeg…'}, {w:80,t:'转码中…'}, {w:100,t:'完成！'}];
+    var i = 0;
+    function nextStep(){
+      if (i < steps.length){
+        $('convLog').textContent += steps[i].t + '\n';
+        $('convBar').style.width = steps[i].w + '%';
+        i++;
+        setTimeout(nextStep, 500);
+      } else {
+        showConvertResult(r);
+      }
+    }
+    nextStep();
+  };
+
+  function showConvertResult(r){
+    var ok = !!r.success;
+    if (ok){
+      $('convLog').textContent += '\n✅ 转换成功\n';
+      setStatus($('convLog'), '结果已保存', 'good');
+      $('convResult').style.display = '';
+      $('convDownload').style.display = '';
+      if (r.output_file){
+        window.__convOutputPath = r.output_file;
+        $('convResult').innerHTML = '<b>输出文件：</b>' + r.output_file.replace(/.*\//g, '') + '<br><b>目标格式：</b>' + outExt.toUpperCase();
+      }
+    } else {
+      $('convLog').textContent += '\n❌ ' + (r.error || '未知错误') + '\n';
+      setStatus($('convLog'), '转换失败', 'err');
+    }
+    setStatus($('convLog'), $('convLog').textContent.trim(), ok ? 'good' : 'err');
+  }
+  /* ==================== 转码 Tab 结束 ==================== */
+
 })();
 
 </script>
